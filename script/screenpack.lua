@@ -888,7 +888,7 @@ t_mainMenu = {
 	},
 	{
 		text = "PRACTICE",
-		spr = {4,2},
+		spr = {4,0},
 		info = [[
 		Learn the basics of 2D Fighting
 		Games through Modes designed
@@ -926,6 +926,7 @@ t_mainMenu = {
 	},
 	{
 		text = "OPTIONS",
+		spr = {8,0},
 		info = [[
 		adjust engine settings.
 		]],
@@ -1090,7 +1091,7 @@ end
 --;===========================================================
 t_arcadeMenu = {
 	{
-		text = "CLASSIC ARCADE",
+		text = "CLASSIC",
 		spr = {1,1},
 		info = [[
 		Defeat a series of opponents
@@ -1215,7 +1216,7 @@ t_challengeMenu = {
 	},
 	{
 		text = "ENDURANCE",
-		spr = {52,1},
+		spr = {5,2},
 		info = [[
 		Compete for the Highest Winning
 		Streak in a series of matches
@@ -1377,17 +1378,26 @@ end
 --;===========================================================
 t_extrasMenu = {
 	{
-		text = "BONUS GAMES",
+		text = "MINI-GAMES",
 		spr = {6,1},
 		info = [[
-		Play the Bonus Stages and
-		Arcade Mini-Games!
+		Play a Bonus Stage of your
+		choice!
 		]],
-		gotomenu = "f_bonusMenu()"
+		gotomenu = "f_bonusExtras()"
+	},
+	{
+		text = "BONUS MARATHON",
+		spr = {6,2},
+		info = [[
+		Clear all Bonus Stages in a
+		marathon!
+		]],
+		gotomenu = "f_bonusrushBoot()"
 	},
 	{
 		text = "GOLD RUSH",
-		spr = {6,2},
+		spr = {6,3},
 		info = [[
 		Deal damage to the opponents
 		to Earn in-game currency!
@@ -1399,13 +1409,13 @@ t_extrasMenu = {
 	},
 	{
 		text = "KUMITE",
-		spr = {6,3},
+		spr = {6,4},
 		info = "See how many opponents out\nof "..data.kumite.." you can take down!\n\nYou'll face the next opponent\nregardless you win or lose!",
 		gotomenu = "f_kumiteBoot()"
 	},
 	{
 		text = "ENDLESS",
-		spr = {6,4},
+		spr = {6,5},
 		info = [[
 		Fight in Endless Matches until
 		you give up..
@@ -1422,34 +1432,6 @@ for i=1, #t_extrasMenu do
 end
 
 --;===========================================================
---; BONUS GAMES MENU SCREENPACK DEFINITION
---;===========================================================
-t_bonusMenu = {
-	{
-		text = "FREE BONUS",
-		spr = {61,1},
-		info = [[
-		Play a Bonus Game of your
-		choice!
-		]],
-		gotomenu = "f_bonusExtras()"
-	},
-	{
-		text = "BONUS MARATHON",
-		spr = {61,2},
-		info = [[
-		Clear all Bonus Stages in a
-		marathon!
-		]],
-		gotomenu = "f_bonusrushBoot()"
-	},
-	menuName = "MINI-GAMES",
-}
-for i=1, #t_bonusMenu do
-	if t_bonusMenu[i].unlock == nil then t_bonusMenu[i].unlock = "true" end
-end
-
---;===========================================================
 --; WATCH MENU SCREENPACK DEFINITION
 --;===========================================================
 t_watchMenu = {
@@ -1463,6 +1445,7 @@ t_watchMenu = {
 	},
 	{
 		text = "STAGE VIEWER",
+		spr = {7,2},
 		info = [[
 		Watch a stage of your choice
 		without fight!
@@ -1486,6 +1469,7 @@ t_watchMenu = {
 	},
 	{
 		text = "LICENSES",
+		spr = {7,5},
 		info = [[
 		Check the Engine License files!
 		]],

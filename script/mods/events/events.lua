@@ -11,6 +11,7 @@ local eventSpr = sffNew("script/mods/events/events.sff") --Load Events Sprites
 --Insert new item to t_extrasMenu table loaded by screenpack.lua
 table.insert(t_extrasMenu, #t_extrasMenu - 1, {
 text = "EVENTS",
+spr = {6,7},
 info = [[
 Battle under special conditions
 at certain schedules!

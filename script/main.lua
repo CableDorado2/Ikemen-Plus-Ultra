@@ -4127,127 +4127,20 @@ function endlessCPUvsCPU()
 end
 
 --;===========================================================
---; BONUS GAMES MENU
+--; BONUS GAME SELECT
 --;===========================================================
-function f_bonusMenu()
+function f_checkBonus()
 	if #t_bonusChars == 0 then
 		t_infoWindowMsg.text = "NO BONUS GAMES FOUND IN SELECT.DEF"
 		infoScreen = true
-		return
-	end
-	cmdInput()
-	local cursorPosY = 0
-	local moveTxt = 0
-	local bonusMenu = 1
-	local bufu = 0
-	local bufd = 0
-	local bufr = 0
-	local bufl = 0
-	local itemText = nil
-	local itemSign = ""
-	f_sideReset()
-	f_unlock(false)
-	f_updateUnlocks()
-	while true do
-		if not sideScreen then
-			if esc() or commandGetState(p1Cmd, 'e') or commandGetState(p2Cmd, 'e') then
-				sndPlay(sndSys, 100, 2)
-				break
-			elseif commandGetState(p1Cmd, 'u') or commandGetState(p2Cmd, 'u') or ((commandGetState(p1Cmd, 'holdu') or commandGetState(p2Cmd, 'holdu')) and bufu >= 30) then
-				sndPlay(sndSys, 100, 0)
-				bonusMenu = bonusMenu - 1
-			elseif commandGetState(p1Cmd, 'd') or commandGetState(p2Cmd, 'd') or ((commandGetState(p1Cmd, 'holdd') or commandGetState(p2Cmd, 'holdd')) and bufd >= 30) then
-				sndPlay(sndSys, 100, 0)
-				bonusMenu = bonusMenu + 1
-			end
-			if bonusMenu < 1 then
-				bonusMenu = #t_bonusMenu
-				if #t_bonusMenu > 5 then
-					cursorPosY = 5
-				else
-					cursorPosY = #t_bonusMenu - 1
-				end
-			elseif bonusMenu > #t_bonusMenu then
-				bonusMenu = 1
-				cursorPosY = 0
-			elseif ((commandGetState(p1Cmd, 'u') or commandGetState(p2Cmd, 'u')) or ((commandGetState(p1Cmd, 'holdu') or commandGetState(p2Cmd, 'holdu')) and bufu >= 30)) and cursorPosY > 0 then
-				cursorPosY = cursorPosY - 1
-			elseif ((commandGetState(p1Cmd, 'd') or commandGetState(p2Cmd, 'd')) or ((commandGetState(p1Cmd, 'holdd') or commandGetState(p2Cmd, 'holdd')) and bufd >= 30)) and cursorPosY < 5 then
-				cursorPosY = cursorPosY + 1
-			end
-			if cursorPosY == 5 then
-				moveTxt = (bonusMenu - 6) * 13
-			elseif cursorPosY == 0 then
-				moveTxt = (bonusMenu - 1) * 13
-			end
-			if #t_bonusMenu <= 5 then
-				maxBonusMenu = #t_bonusMenu
-			elseif bonusMenu - cursorPosY > 0 then
-				maxBonusMenu = bonusMenu + 5 - cursorPosY
-			else
-				maxBonusMenu = 5
-			end
-			if btnPalNo(p1Cmd, true) > 0 or btnPalNo(p2Cmd, true) > 0 then
-				f_gotoFunction(t_bonusMenu[bonusMenu])
-			end
-		end
-		drawBottomMenuSP()
-		for i=1, #t_bonusMenu do
-			if i == bonusMenu then
-				bank = 5
-				itemSign = commonMenuItemSign
-			else
-				bank = 0
-				itemSign = ""
-			end
-			if t_unlockLua.modes[t_bonusMenu[i].gotomenu] == nil then --If the menu item is unlocked
-				itemText = t_bonusMenu[i].text
-			else
-				itemText = "???"
-			end
-			textImgDraw(f_updateTextImg(txt_mainMenuDat, jgFnt, bank, 1, itemSign..itemText, 5, 94 + i * 13 - moveTxt))
-		end
-		if not sideScreen then
-			animSetWindow(cursorBox, 0,97 + cursorPosY * 13, 320,13)
-			f_dynamicAlpha(cursorBox, 20,100,5, 255,255,0)
-			animDraw(f_animVelocity(cursorBox, -1, -1))
-		end
-		drawMiddleMenuSP()
-		drawMenuInfo(t_bonusMenu[bonusMenu])
-		textImgDraw(txt_gameFt)
-		textImgSetText(txt_gameFt, t_bonusMenu.menuName)
-		textImgDraw(txt_version)
-		f_sysTime()
-		if maxBonusMenu > 6 then
-			animDraw(menuArrowUp)
-			animUpdate(menuArrowUp)
-		end
-		if #t_bonusMenu > 6 and maxBonusMenu < #t_bonusMenu then
-			animDraw(menuArrowDown)
-			animUpdate(menuArrowDown)
-		end
-		if sideScreen then f_sideSelect() else drawMainMenuInputHints(t_bonusMenu[bonusMenu]) end
-		animDraw(data.fadeTitle)
-		animUpdate(data.fadeTitle)
-		if commandGetState(p1Cmd, 'holdu') or commandGetState(p2Cmd, 'holdu') then
-			bufd = 0
-			bufu = bufu + 1
-		elseif commandGetState(p1Cmd, 'holdd') or commandGetState(p2Cmd, 'holdd') then
-			bufu = 0
-			bufd = bufd + 1
-		else
-			bufu = 0
-			bufd = 0
-		end
-		cmdInput()
-		refresh()
+		return false
+	else
+		return true
 	end
 end
 
---;===========================================================
---; BONUS GAME SELECT
---;===========================================================
 function f_bonusExtras()
+	if not f_checkBonus() then return end
 	cmdInput()
 	f_rushTables()
 	bonusExtras = 1 --Need to be public to be readed by above functions
@@ -4324,7 +4217,7 @@ function f_bonusExtras()
 		end
 		drawMiddleMenuSP("bonus")
 		textImgDraw(txt_gameFt)
-		textImgSetText(txt_gameFt, "BONUS SELECT")
+		textImgSetText(txt_gameFt, "BONUS STAGE SELECT")
 		textImgDraw(txt_version)
 		f_sysTime()
 		if maxBonusExtras > maxItems + 1 then
@@ -4406,6 +4299,7 @@ end
 --; BONUS MARATHON MODE
 --;===========================================================
 function f_bonusrushBoot()
+	if not f_checkBonus() then return end
 	menuSelect = "bonus rush"
 	sideScreen = true
 end

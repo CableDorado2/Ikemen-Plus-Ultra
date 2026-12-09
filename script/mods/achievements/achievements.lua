@@ -162,6 +162,7 @@ f_loadAchievements()
 --Insert new item to t_watchMenu table loaded by screenpack.lua
 table.insert(t_watchMenu, 5, {
 text = "ACHIEVEMENTS",
+spr = {7,8},
 info = [[
 Collect a list of milestones
 to claim rewards!

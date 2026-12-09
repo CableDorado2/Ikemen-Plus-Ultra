@@ -23,6 +23,7 @@ unlock = "true"
 t_customizeMenu = {
 	{
 		text = "BATTLE HUD",
+		spr = {10,1},
 		info = [[
 		Change the look of the Fight
 		Interface and set the position

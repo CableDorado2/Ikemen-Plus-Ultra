@@ -10,7 +10,7 @@ This Lua Module has been specifically designed for I.K.E.M.E.N. PLUS ULTRA Engin
 --Insert new item to t_extrasMenu table loaded by screenpack.lua
 table.insert(t_extrasMenu, 1, {
 text = "CHRONICLES",
-spr = {6,5},
+spr = {6,6},
 info = [[
 Play Game modes focused on
 Characters Stories!
@@ -30,6 +30,7 @@ t_chroniclesMenu = {
 	},
 	{
 		text = "???",
+		spr = {65,3},
 		gotomenu = "f_comingSoon()" --quiz
 	},
 	menuName = "LORE MODES",
