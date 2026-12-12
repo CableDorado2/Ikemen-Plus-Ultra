@@ -27,15 +27,13 @@ previewspacing = 167,172
 previewscale = 0.0705, 0.0695
 
 id = Video 4
-spr = 0,4
-file = videos/The Lost Chapter.webm
-info = The Lost Chapter
-info.locked = Complete Mission 1
+spr = 0,1
+file = videos/Opening Legacy.webm
+info = I.K.E.M.E.N. PLUS ULTRA [LEGACY OPENING]
 size = 1280,720
 previewpos = 752,1020
 previewspacing = 167,172
 previewscale = 0.0705, 0.0695
-unlock = stats.modes ~= nil and stats.modes.mission ~= nil and stats.modes.mission.mission1 ~= nil and stats.modes.mission.mission1.clear == true
 
 id = Video 5
 spr = 0,5
@@ -46,7 +44,7 @@ size = 1280,720
 previewpos = 752,1020
 previewspacing = 167,172
 previewscale = 0.0705, 0.0695
-unlock = stats.unlocks ~= nil and stats.unlocks.chars ~= nil and stats.unlocks.chars.gouki == true
+unlock = stats.unlocks and stats.unlocks.chars and stats.unlocks.chars.gouki
 
 id = Video 6
 spr = 0,6
@@ -57,4 +55,15 @@ size = 1280,720
 previewpos = 752,1020
 previewspacing = 167,172
 previewscale = 0.0705, 0.0695
-unlock = stats.unlocks ~= nil and stats.unlocks.chars ~= nil and stats.unlocks.chars.gouki == true
+unlock = stats.unlocks and stats.unlocks.chars and stats.unlocks.chars.gouki
+
+id = Video 7
+spr = 0,4
+file = videos/The Lost Chapter.webm
+info = The Lost Chapter
+info.locked = Complete Mission 1
+size = 1280,720
+previewpos = 752,1020
+previewspacing = 167,172
+previewscale = 0.0705, 0.0695
+unlock = stats.modes and stats.modes.mission and stats.modes.mission.mission1 and stats.modes.mission.mission1.clear
