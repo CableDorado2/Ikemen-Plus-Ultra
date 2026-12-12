@@ -1645,7 +1645,7 @@ end
 t_mainNetplay = {
 	{
 		text = "CREATE MATCH",
-		spr = {3,0},
+		spr = {3,1},
 		info = [[
 		Become the Host and Create a
 		New Online Room to Play!
@@ -1653,7 +1653,7 @@ t_mainNetplay = {
 	},
 	{
 		text = "SEARCH MATCH",
-		spr = {3,0},
+		spr = {3,2},
 		info = [[
 		Look for an Online Room to
 		Join!

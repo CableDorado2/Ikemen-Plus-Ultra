@@ -11,7 +11,7 @@ if not data.attractMode then
 	local introTrack = 1
 	function f_mainOpening()
 		playVideo(videoIntro, introTrack) --Replace Storyboard intro with a Video file
-		if introTrack == 1 then introTrack = 2 else introTrack = 1 end --Alternate Audio Track
+		--if introTrack == 1 then introTrack = 2 else introTrack = 1 end --Alternate Audio Track
 	end
 end
 --;===========================================================
