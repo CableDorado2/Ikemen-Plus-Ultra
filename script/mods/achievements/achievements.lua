@@ -449,7 +449,6 @@ function f_achievementsMenu()
 		textImgDraw(txt_achievementsProgress)
 		for i=1, maxitemSel do
 			local nameColor = 0
-			local drawCursor = false
 		--Draw Slot Content
 			if i > itemSel - cursorPosY then
 				f_achievementSlot(0, -118 + i * achievementSpacing - moveSlot, i)
@@ -457,7 +456,6 @@ function f_achievementsMenu()
 		--Draw Cursor Logic
 			if i == itemSel then
 				nameColor = 5
-				drawCursor = true
 			end
 			local achievementName = nil
 		--If the achievement is unlocked
@@ -468,12 +466,10 @@ function f_achievementsMenu()
 				achievementName = "???"
 			end
 			f_drawQuickText(txt_achievementName, jgFnt, nameColor, 1, achievementName, 50, 75 + (-118 + i * achievementSpacing - moveSlot))
-			if drawCursor then
-				animSetWindow(cursorBox, 48,76 + (-118 + i * achievementSpacing - moveSlot), 272,38)
-				f_dynamicAlpha(cursorBox, 20,100,5, 255,255,0)
-				animDraw(f_animVelocity(cursorBox, -1, -1))
-			end
 		end
+		animSetWindow(cursorBox, 48,76 + (-118 + itemSel * achievementSpacing - moveSlot), 272,38)
+		f_dynamicAlpha(cursorBox, 20,100,5, 255,255,0)
+		animDraw(f_animVelocity(cursorBox, -1, -1))
 		if claimRewardScreen then f_claimReward(itemSel) else drawAchievementInputHints() end
 		if maxitemSel > maxItems then
 			animDraw(menuArrowUp)

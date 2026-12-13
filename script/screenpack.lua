@@ -1492,16 +1492,91 @@ end
 --;===========================================================
 --; ONLINE REPLAYS MENU SCREENPACK DEFINITION
 --;===========================================================
-txt_replay = createTextImg(jgFnt, 0, 0, "REPLAY SELECT", 159, 13)
+txt_replayTitleMenu = createTextImg(jgFnt, 0, 0, "REPLAY SELECT", 159, 13)
+txt_replayTitleP1 = createTextImg(jgFnt, 0, -1, "1P", 56, 33)
+txt_replayTitleP2 = createTextImg(jgFnt, 0, 1, "2P", 75, 33)
+txt_replayTitleMode = createTextImg(jgFnt, 0, 0, "MODE", 175, 33)
+txt_replayTitleDate = createTextImg(jgFnt, 0, 0, "DATE", 280, 33)
+
+txt_replaySelVS = createTextImg(jgFnt, 0, 0, "VS", 0, 0)
+txt_replaySelMode = createTextImg(font2, 0, 0, "CASUAL MATCH", 0, 0)
+txt_replaySelDate = createTextImg(font2, 0, -1, "2026/09/04 23:58", 0, 0)
+
 txt_replayData = createTextImg(jgFnt, 0, 0, "REPLAY OPTIONS", 159, 72)
 txt_replayName = createTextImg(font2, 0, 0, "", 159.5, 16)
 txt_replaySize = createTextImg(font2, 0, 0, "", 159.5, 27)
+
+replaySelSpacingY = 21
 
 t_replayOption = {
 	{id = '', text = "DELETE"}, {id = '', text = "WATCH"}, {id = '', text = "RETURN"},
 }
 for i=1, #t_replayOption do
 	t_replayOption[i].id = createTextImg(jgFnt, 0, 0, t_replayOption[i].text, -80 + i * 120, 172)
+end
+
+--Replay Select Slot BG
+replaySelBG = animNew(sprIkemen, [[
+3,0, 0,0, -1
+]])
+animSetScale(replaySelBG, 322, 20)
+animSetAlpha(replaySelBG, 20, 100)
+animUpdate(replaySelBG)
+
+--Replay Char Slot BG
+replaySlotIcon = animNew(sprIkemen, [[
+295,0, 0,0, -1
+]])
+animSetScale(replaySlotIcon, 0.5, 0.5)
+animUpdate(replaySlotIcon)
+
+--Replay Random Icon
+replayRandomIcon = animNew(sprIkemen, [[
+55,0, 0,0, -1
+]])
+animSetScale(replayRandomIcon, 0.5, 0.5)
+animUpdate(replayRandomIcon)
+
+function drawReplayMen(maxReplays, mainReplay, cursorPosY, moveTxt)
+		textImgDraw(txt_replayTitleP1)
+		textImgDraw(txt_replayTitleP2)
+		textImgDraw(txt_replayTitleMode)
+		textImgDraw(txt_replayTitleDate)
+		for i=1, maxReplays do
+			if i > mainReplay - cursorPosY then
+				animPosDraw(replaySelBG, -2, 17 + i * replaySelSpacingY - moveTxt)
+			--Character Portraits
+				local slotSpacingX = 14
+				for pL=1, 4 do
+					animPosDraw(replaySlotIcon, 56 - pL * slotSpacingX, 20 + i * replaySelSpacingY - moveTxt)
+					animPosDraw(replayRandomIcon, 56.5 - pL * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt)
+				end
+				for pR=1, 4 do
+					animPosDraw(replaySlotIcon, 60 + pR * slotSpacingX, 20 + i * replaySelSpacingY - moveTxt)
+					animPosDraw(replayRandomIcon, 60.5 + pR * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt)
+				end
+			--Text
+				textImgPosDraw(txt_replaySelVS, 65, 30 + i * replaySelSpacingY - moveTxt)
+				textImgPosDraw(txt_replaySelMode, 175, 30 + i * replaySelSpacingY - moveTxt)
+				textImgPosDraw(txt_replaySelDate, 318, 30 + i * replaySelSpacingY - moveTxt)
+			end
+		end
+	--Active Cursor
+		animSetWindow(cursorBox, -2,76 + (-59 + mainReplay * replaySelSpacingY - moveTxt), 322,20)
+		f_dynamicAlpha(cursorBox, 20,200,8, 255,255,0)
+		animDraw(f_animVelocity(cursorBox, -1, -1))
+end
+
+--Replay Option Input Hints Panel
+function drawReplayInputHints()
+	local inputHintYPos = 219
+	local hintFont = font2
+	local hintFontYPos = 233
+	animPosDraw(inputHintsBG, -56, 219)
+	drawMenuInputHints("l","40,"..inputHintYPos,"r","60,"..inputHintYPos,"s","132,"..inputHintYPos,"e","210,"..inputHintYPos)
+	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Select", 81, hintFontYPos)
+	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Confirm", 153, hintFontYPos)
+	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Return", 231, hintFontYPos)
 end
 
 --Replay Title Transparent background
@@ -1519,18 +1594,6 @@ replayMenuBG2 = animNew(sprIkemen, [[
 animSetPos(replayMenuBG2, -13, 77)
 animSetScale(replayMenuBG2, 0.9, 0.9)
 animUpdate(replayMenuBG2)
-
---Replay Option Input Hints Panel
-function drawReplayInputHints()
-	local inputHintYPos = 219
-	local hintFont = font2
-	local hintFontYPos = 233
-	animPosDraw(inputHintsBG, -56, 219)
-	drawMenuInputHints("l","40,"..inputHintYPos,"r","60,"..inputHintYPos,"s","132,"..inputHintYPos,"e","210,"..inputHintYPos)
-	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Select", 81, hintFontYPos)
-	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Confirm", 153, hintFontYPos)
-	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Return", 231, hintFontYPos)
-end
 
 --;===========================================================
 --; PLAYER RECORDS SCREENPACK DEFINITION

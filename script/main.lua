@@ -6078,14 +6078,16 @@ function f_mainReplay()
 	local bufd = 0
 	local bufr = 0
 	local bufl = 0
-	local exitReplayMenu = false
-	local maxItems = 12
+	local maxItems = 8
+	replaysAvailable = false
 	netPlayer = "host"
 	f_replayTable() --Load table
-	f_resetListArrowsPos()
+	animSetPos(menuArrowUp, 305, 28)
+	animSetPos(menuArrowDown, 305, 207)
 	data.fadeTitle = f_fadeAnim(MainFadeInTime, 'fadein', 'black', sprFade)
 	while true do
-		if exitReplayMenu then
+	--BACK
+		if esc() or commandGetState(p1Cmd, 'e') or commandGetState(p2Cmd, 'e') then
 			f_discordMainMenu()
 			onlinegame = false --only for identify purposes
 			--netPlayer = "" Bloquea el acceso al menu de online en offline dejarlo comentado solo para devs
@@ -6093,114 +6095,110 @@ function f_mainReplay()
 			data.fadeTitle = f_fadeAnim(MainFadeInTime, 'fadein', 'black', sprFade)
 			sndPlay(sndSys, 100, 2)
 			f_resetMenuArrowsPos()
+			f_resetDynamicAlpha()
 			break
-		end
-		if esc() or commandGetState(p1Cmd, 'e') or commandGetState(p2Cmd, 'e') then exitReplayMenu = true
 		elseif commandGetState(p1Cmd, 'u') or commandGetState(p2Cmd, 'u') or ((commandGetState(p1Cmd, 'holdu') or commandGetState(p2Cmd, 'holdu')) and bufu >= 30) then
 			sndPlay(sndSys, 100, 0)
 			mainReplay = mainReplay - 1
 		elseif commandGetState(p1Cmd, 'd') or commandGetState(p2Cmd, 'd') or ((commandGetState(p1Cmd, 'holdd') or commandGetState(p2Cmd, 'holdd')) and bufd >= 30) then
 			sndPlay(sndSys, 100, 0)
 			mainReplay = mainReplay + 1
-		elseif btnPalNo(p1Cmd, true) > 0 or btnPalNo(p2Cmd, true) > 0 then
-		--BACK
-			if mainReplay == #t_replayList then exitReplayMenu = true
-		--OPEN REPLAY CONTROL MENU
+	--OPEN REPLAY INFO MENU
+		elseif btnPalNo(p1Cmd, true) > 0 or btnPalNo(p2Cmd, true) > 0 and replaysAvailable then
+			sndPlay(sndSys, 100, 1)
+			textImgSetText(txt_replayName, t_replayList[mainReplay].name) --Show Replay Selected Name
+			local fileSize = lfs.attributes(t_replayList[mainReplay].path).size --Size Logic
+			if fileSize > 1048576 then
+				local replaySize = (math.floor(((fileSize / 1048576) + 0.50))) --Conversion from Bytes to Megabytes
+				textImgSetText(txt_replaySize, replaySize.."MB")
 			else
-				sndPlay(sndSys, 100, 1)
-				textImgSetText(txt_replayName, t_replayList[mainReplay].name) --Show Replay Selected Name
-				local fileSize = lfs.attributes(t_replayList[mainReplay].path).size --Size Logic
-				if fileSize > 1048576 then
-					local replaySize = (math.floor(((fileSize / 1048576) + 0.50))) --Conversion from Bytes to Megabytes
-					textImgSetText(txt_replaySize, replaySize.."MB")
-				else
-					local replaySize = (math.floor(((fileSize / 1024) + 0.50))) --Conversion from Bytes to Kilobytes
-					textImgSetText(txt_replaySize, replaySize.."KB")
+				local replaySize = (math.floor(((fileSize / 1024) + 0.50))) --Conversion from Bytes to Kilobytes
+				textImgSetText(txt_replaySize, replaySize.."KB")
+			end
+			local replayOption = 2
+			f_confirmReset()
+			f_resetDynamicAlpha()
+			cmdInput()
+			while true do
+				if not confirmScreen then
+					if esc() or commandGetState(p1Cmd, 'e') or commandGetState(p2Cmd, 'e') then
+						sndPlay(sndSys, 100, 2)
+						break
+					elseif commandGetState(p1Cmd, 'r') or commandGetState(p2Cmd, 'r') then
+						sndPlay(sndSys, 100, 0)
+						replayOption = replayOption + 1
+					elseif commandGetState(p1Cmd, 'l') or commandGetState(p2Cmd, 'l') then
+						sndPlay(sndSys, 100, 0)
+						replayOption = replayOption - 1
+					end
+					if replayOption < 1 then replayOption = 3 elseif replayOption > 3 then replayOption = 1 end
 				end
-				local replayOption = 2
-				f_confirmReset()
-				cmdInput()
-				while true do
-					if not confirmScreen then
-						if esc() or commandGetState(p1Cmd, 'e') or commandGetState(p2Cmd, 'e') then
-							sndPlay(sndSys, 100, 2)
-							break
-						elseif commandGetState(p1Cmd, 'r') or commandGetState(p2Cmd, 'r') then
-							sndPlay(sndSys, 100, 0)
-							replayOption = replayOption + 1
-						elseif commandGetState(p1Cmd, 'l') or commandGetState(p2Cmd, 'l') then
-							sndPlay(sndSys, 100, 0)
-							replayOption = replayOption - 1
-						end
-						if replayOption < 1 then replayOption = 3 elseif replayOption > 3 then replayOption = 1 end
-					end
-					if btnPalNo(p1Cmd, true) > 0 or btnPalNo(p2Cmd, true) > 0 then
-					--OPEN CONFIRM DELETE REPLAY WINDOW
-						if replayOption == 1 then
-							sndPlay(sndSys, 100, 1)
-							confirmScreen = true
-					--WATCH SELECTED REPLAY
-						elseif replayOption == 2 then
-							onlinegame = true --only for identify purposes
-							data.fadeTitle = f_fadeAnim(MainFadeInTime, 'fadein', 'black', sprFade)
-							sndPlay(sndSys, 100, 1)
-						--Set Default values to prevent desync.
-							f_loadNETCfg()
-							f_onlineDefault()
-							f_netsaveCfg()
-							enterReplay(t_replayList[mainReplay].path)
-							synchronize()
-							math.randomseed(sszRandom())
-							f_onlineCfg()
-							exitNetPlay()
-							exitReplay()
-							commandBufReset(p1Cmd)
-							commandBufReset(p2Cmd)
-					--RETURN TO REPLAY SELECT MENU
-						elseif replayOption == 3 then
-							sndPlay(sndSys, 100, 2)
-							break
-						end
-					end
-					animDraw(f_animVelocity(commonBG0, -1, -1))
-				--Draw Replay Title
-					animSetScale(replayMenuBG, 324, 74)
-					animSetWindow(replayMenuBG, 0,5, 324,27)
-					animDraw(replayMenuBG)
-					textImgDraw(txt_replayName)
-					textImgDraw(txt_replaySize)
-					textImgDraw(txt_replayData)
-				--Draw Mini Menu BG
-					animDraw(replayMenuBG2)
-				--Draw Replay Option Text
-					for i=1, #t_replayOption do
-						if i == replayOption + 0 then -- +0 To start center
-							textImgSetBank(t_replayOption[i].id, 5)
-						else
-							textImgSetBank(t_replayOption[i].id, 0)
-						end
-						textImgDraw(t_replayOption[i].id)
-					end
-					if not confirmScreen then
-					--Draw Cursor
-						animSetWindow(cursorBox, -108 + replayOption * 120,161, 56,15)
-						f_dynamicAlpha(cursorBox, 20,100,5, 255,255,0)
-						animDraw(f_animVelocity(cursorBox, -1, -1))
-					end
-					if confirmScreen then f_confirmMenu() else drawReplayInputHints() end
-				--DELETE SELECTED REPLAY
-					if deleteReplay then
-						os.remove(t_replayList[mainReplay].path)
-						t_replayList = nil --Delete the Table
-						f_replayTable() --Just reload the table with applied changes
-						deleteReplay = false
+				if btnPalNo(p1Cmd, true) > 0 or btnPalNo(p2Cmd, true) > 0 then
+				--OPEN CONFIRM DELETE REPLAY WINDOW
+					if replayOption == 1 then
+						sndPlay(sndSys, 100, 1)
+						confirmScreen = true
+				--WATCH SELECTED REPLAY
+					elseif replayOption == 2 then
+						onlinegame = true --only for identify purposes
+						data.fadeTitle = f_fadeAnim(MainFadeInTime, 'fadein', 'black', sprFade)
+						sndPlay(sndSys, 100, 1)
+					--Set Default values to prevent desync.
+						f_loadNETCfg()
+						f_onlineDefault()
+						f_netsaveCfg()
+						enterReplay(t_replayList[mainReplay].path)
+						synchronize()
+						math.randomseed(sszRandom())
+						f_onlineCfg()
+						exitNetPlay()
+						exitReplay()
+						commandBufReset(p1Cmd)
+						commandBufReset(p2Cmd)
+				--RETURN TO REPLAY SELECT MENU
+					elseif replayOption == 3 then
+						sndPlay(sndSys, 100, 2)
 						break
 					end
-					animDraw(data.fadeTitle)
-					animUpdate(data.fadeTitle)
-					cmdInput()
-					refresh()
 				end
+				animDraw(f_animVelocity(commonBG0, -1, -1))
+			--Draw Replay Title
+				animSetScale(replayMenuBG, 324, 74)
+				animSetWindow(replayMenuBG, 0,5, 324,27)
+				animDraw(replayMenuBG)
+				textImgDraw(txt_replayName)
+				textImgDraw(txt_replaySize)
+				textImgDraw(txt_replayData)
+			--Draw Mini Menu BG
+				animDraw(replayMenuBG2)
+			--Draw Replay Option Text
+				for i=1, #t_replayOption do
+					if i == replayOption + 0 then -- +0 To start center
+						textImgSetBank(t_replayOption[i].id, 5)
+					else
+						textImgSetBank(t_replayOption[i].id, 0)
+					end
+					textImgDraw(t_replayOption[i].id)
+				end
+				if not confirmScreen then
+				--Draw Cursor
+					animSetWindow(cursorBox, -108 + replayOption * 120,161, 56,15)
+					f_dynamicAlpha(cursorBox, 20,100,5, 255,255,0)
+					animDraw(f_animVelocity(cursorBox, -1, -1))
+				end
+				if confirmScreen then f_confirmMenu() else drawReplayInputHints() end
+			--DELETE SELECTED REPLAY
+				if deleteReplay then
+					os.remove(t_replayList[mainReplay].path)
+					t_replayList = nil --Delete the Table
+					f_replayTable() --Just reload the table with applied changes
+					deleteReplay = false
+					break
+				end
+				animDraw(data.fadeTitle)
+				animUpdate(data.fadeTitle)
+				cmdInput()
+				refresh()
 			end
 		end
 		if mainReplay < 1 then
@@ -6219,9 +6217,9 @@ function f_mainReplay()
 			cursorPosY = cursorPosY + 1
 		end
 		if cursorPosY == maxItems then
-			moveTxt = (mainReplay - maxItems) * 15
+			moveTxt = (mainReplay - maxItems) * replaySelSpacingY
 		elseif cursorPosY == 1 then
-			moveTxt = (mainReplay - 1) * 15
+			moveTxt = (mainReplay - 1) * replaySelSpacingY
 		end
 		if #t_replayList <= maxItems then
 			maxReplays = #t_replayList
@@ -6231,26 +6229,8 @@ function f_mainReplay()
 			maxReplays = maxItems
 		end
 		animDraw(f_animVelocity(commonBG0, -1, -1))
-		animSetScale(commonTBG, 240, maxReplays * 15)
-		animSetWindow(commonTBG, 80,20, 160,180)
-		animDraw(commonTBG)
-		textImgDraw(txt_replay)
-		--animSetScale(cursorBox, 160, maxReplays * 15) --For Optimized Cursor Box
-		animSetWindow(cursorBox, 80,5 + cursorPosY * 15, 160,15)
-		f_dynamicAlpha(cursorBox, 20,100,5, 255,255,0)
-		animDraw(f_animVelocity(cursorBox, -1, -1))
-		for i=1, maxReplays do
-			if t_replayList[i].name:len() > 28 then
-				replayText = string.sub(t_replayList[i].name, 1, 24)
-				replayText = tostring(replayText .. "...")
-			else
-				replayText = t_replayList[i].name
-			end
-			if i > mainReplay - cursorPosY then
-				t_replayList[i].id = createTextImg(font2, 0, 1, replayText, 85, 15 + i * 15 - moveTxt)
-				textImgDraw(t_replayList[i].id)
-			end
-		end
+		textImgDraw(txt_replayTitleMenu)
+		drawReplayMen(maxReplays, mainReplay, cursorPosY, moveTxt)
 		if maxReplays > maxItems then
 			animDraw(menuArrowUp)
 			animUpdate(menuArrowUp)
@@ -6283,12 +6263,12 @@ function f_replayTable()
 		if file:match('^.*(%.)[Rr][Ee][Pp][Ll][Aa][Yy]$') and not file:match('^data.replay$') then
 			row = #t_replayList + 1
 			t_replayList[row] = {}
-			t_replayList[row]['id'] = ''
+			t_replayList[row]['id'] = textImgNew()
 			t_replayList[row]['name'] = file:gsub('^(.*)[%.][Rr][Ee][Pp][Ll][Aa][Yy]$', '%1')
 			t_replayList[row]['path'] = replaysPath.."/"..file
 		end
 	end
-	t_replayList[#t_replayList + 1] = {id = '', name = "          BACK"}
+	if t_replayList == nil or t_replayList == 0 then replaysAvailable = false else replaysAvailable = true end
 	if data.debugLog then f_printTable(t_replayList, "save/debug/t_replayList.log") end
 end
 
@@ -6462,7 +6442,7 @@ function f_saveReplay()
 	if (data.replayOnline and data.ftcontrol == -1) or (data.replayRanked and data.ftcontrol > 0) then
 		local netplayFile = io.open("save/data.replay", "rb") --Read origin file
 		if netplayFile ~= nil then
-			if not createExit or not joinExit then
+			if not hostExit or not joinExit then
 				if lfs.attributes("save/data.replay", "size") > 0 then --Save replay if have content
 					ltn12.pump.all(
 					ltn12.source.file(assert(io.open("save/data.replay", "rb"))), --Use this file to make a copy
@@ -6481,7 +6461,7 @@ end
 --;===========================================================
 function f_create()
 	cmdInput()
-	createExit = false
+	hostExit = false
 	textImgSetText(txt_hosting, "Waiting for Player 2...")
 	enterNetPlay(inputDialogGetStr(inputdia))
 	netPlayer = "host" --For tracking purposes
