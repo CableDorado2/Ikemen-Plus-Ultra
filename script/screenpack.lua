@@ -1490,7 +1490,7 @@ for i=1, #t_watchMenu do
 end
 
 --;===========================================================
---; ONLINE REPLAYS MENU SCREENPACK DEFINITION
+--; REPLAYS MENU SCREENPACK DEFINITION
 --;===========================================================
 txt_replayTitleMenu = createTextImg(jgFnt, 0, 0, "REPLAY SELECT", 159, 13)
 txt_replayTitleP1 = createTextImg(jgFnt, 0, -1, "1P", 56, 33)
@@ -1502,22 +1502,28 @@ txt_replaySelVS = createTextImg(jgFnt, 0, 0, "VS", 0, 0)
 txt_replaySelMode = createTextImg(font2, 0, 0, "CASUAL MATCH", 0, 0)
 txt_replaySelDate = createTextImg(font2, 0, -1, "2026/09/04 23:58", 0, 0)
 
-txt_replayInfoTitle = createTextImg(jgFnt, 0, 0, "REPLAY INFORMATION", 159, 72)
-txt_replayDate = createTextImg(font2, 0, 0, "", 159.5, 16)
-txt_replayP1 = createTextImg(font2, 0, 0, "", 159.5, 16)
-txt_replayP2 = createTextImg(font2, 0, 0, "", 159.5, 16)
-txt_replaySize = createTextImg(font2, 0, 0, "", 159.5, 27)
-txt_replayRounds = createTextImg(font2, 0, 0, "", 159.5, 27)
-txt_replayTime = createTextImg(font2, 0, 0, "", 159.5, 27)
+txt_replayInfoTitle = createTextImg(jgFnt, 0, 0, "REPLAY INFORMATION", 159, 10)
+txt_replayMode = createTextImg(font2, 0, -1, "", 318, 25)
+txt_replayDate = createTextImg(font2, 0, 1, "", 2, 25)
+txt_replaySize = createTextImg(font2, 0, 1, "", 2, 38)
+txt_replayRounds = createTextImg(font2, 0, -1, "ROUNDS TO WIN: 2", 318, 38)
+txt_replayDamage = createTextImg(font2, 0, 0, "DAMAGE: NORMAL", 159, 197)
+txt_replayP1 = createTextImg(font2, 0, -1, "", 159, 16)
+txt_replayP2 = createTextImg(font2, 0, 1, "", 159, 16)
 
 replaySelSpacingY = 21
 
 t_replayOption = {
-	{id = '', text = "DELETE"}, {id = '', text = "WATCH"}, {id = '', text = "RETURN"},
+	{text = "DELETE"}, {text = "WATCH"}, {text = "RETURN"},
 }
 for i=1, #t_replayOption do
-	t_replayOption[i].id = createTextImg(jgFnt, 0, 0, t_replayOption[i].text, -80 + i * 120, 172)
+	t_replayOption[i].id = createTextImg(jgFnt, 0, 0, t_replayOption[i].text, -80 + i * 120, 212)
 end
+
+t_replayModeDecode = {
+	rm = "RANKED MATCH",
+	cm = "CASUAL MATCH",
+}
 
 --Replay Select Slot BG
 replaySelBG = animNew(sprIkemen, [[
@@ -1541,38 +1547,34 @@ replayRandomIcon = animNew(sprIkemen, [[
 animSetScale(replayRandomIcon, 0.5, 0.5)
 animUpdate(replayRandomIcon)
 
+--Replay Info Title Transparent BG
+replayMenuBG = animNew(sprIkemen, [[
+3,0, 0,0, -1
+]])
+animSetPos(replayMenuBG, -2, 15)
+animSetScale(replayMenuBG, 322, 28)
+animSetAlpha(replayMenuBG, 20, 100)
+animUpdate(replayMenuBG)
+
+--Replay Info BG
+replayMenuBG2 = animNew(sprIkemen, [[
+230,1, 0,0, -1
+]])
+animSetPos(replayMenuBG2, -30, 43)
+animSetScale(replayMenuBG2, 2.5, 2.8)
+animUpdate(replayMenuBG2)
+
 function drawReplayMen(maxReplays, mainReplay, cursorPosY, moveTxt)
-		textImgDraw(txt_replayTitleP1)
-		textImgDraw(txt_replayTitleP2)
-		textImgDraw(txt_replayTitleMode)
-		textImgDraw(txt_replayTitleDate)
-		for i=1, maxReplays do
-			if i > mainReplay - cursorPosY then
-				animPosDraw(replaySelBG, -2, 17 + i * replaySelSpacingY - moveTxt)
-			--Character Portraits
-				local slotSpacingX = 14
-				for pL=1, 4 do
-					animPosDraw(replaySlotIcon, 56 - pL * slotSpacingX, 20 + i * replaySelSpacingY - moveTxt)
-					animPosDraw(replayRandomIcon, 56.5 - pL * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt)
-				end
-				for pR=1, 4 do
-					animPosDraw(replaySlotIcon, 60 + pR * slotSpacingX, 20 + i * replaySelSpacingY - moveTxt)
-					animPosDraw(replayRandomIcon, 60.5 + pR * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt)
-				end
-			--Text
-				textImgPosDraw(txt_replaySelVS, 65, 30 + i * replaySelSpacingY - moveTxt)
-				
-				textImgSetText(txt_replaySelMode, t_replayList[i].mode)
-				textImgPosDraw(txt_replaySelMode, 175, 30 + i * replaySelSpacingY - moveTxt)
-				
-				textImgSetText(txt_replaySelDate, t_replayList[i].date)
-				textImgPosDraw(txt_replaySelDate, 318, 30 + i * replaySelSpacingY - moveTxt)
-			end
-		end
-	--Active Cursor
-		animSetWindow(cursorBox, -2,76 + (-59 + mainReplay * replaySelSpacingY - moveTxt), 322,20)
-		f_dynamicAlpha(cursorBox, 20,200,8, 255,255,0)
-		animDraw(f_animVelocity(cursorBox, -1, -1))
+			--Draw Title Assets
+				animDraw(replayMenuBG)
+				textImgDraw(txt_replayInfoTitle)
+				textImgDraw(txt_replayMode)
+				textImgDraw(txt_replayDate)
+				textImgDraw(txt_replaySize)
+			--Draw Info Assets
+				animDraw(replayMenuBG2)
+				textImgDraw(txt_replayRounds)
+				textImgDraw(txt_replayDamage)
 end
 
 --Replay Option Input Hints Panel
@@ -1586,22 +1588,6 @@ function drawReplayInputHints()
 	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Confirm", 153, hintFontYPos)
 	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Return", 231, hintFontYPos)
 end
-
---Replay Title Transparent background
-replayMenuBG = animNew(sprIkemen, [[
-3,0, 0,0, -1
-]])
-animSetPos(replayMenuBG, 0, 5)
-animSetAlpha(replayMenuBG, 20, 100)
-animUpdate(replayMenuBG)
-
---Replay Option background
-replayMenuBG2 = animNew(sprIkemen, [[
-250,0, 0,0, -1
-]])
-animSetPos(replayMenuBG2, -13, 77)
-animSetScale(replayMenuBG2, 0.9, 0.9)
-animUpdate(replayMenuBG2)
 
 --;===========================================================
 --; PLAYER RECORDS SCREENPACK DEFINITION

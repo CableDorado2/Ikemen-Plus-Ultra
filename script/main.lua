@@ -6069,6 +6069,35 @@ function f_replayAccess()
 	end
 end
 
+function f_replayTable()
+	t_replayList = {}
+	for file in lfs.dir(replaysPath) do
+		if file:match('^.*(%.)[Rr][Ee][Pp][Ll][Aa][Yy]$') and not file:match('^data.replay$') then
+			row = #t_replayList + 1
+			local baseName = file:gsub('^(.*)[%.][Rr][Ee][Pp][Ll][Aa][Yy]$', '%1')
+			t_replayList[row] = {}
+			t_replayList[row]['id'] = textImgNew()
+			t_replayList[row]['name'] = baseName
+			t_replayList[row]['path'] = replaysPath.."/"..file
+			local mode, p1, p2, year, month, day, hour, minute = baseName:match("^([^_]+)_(.-)x(.-)_(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d)%-(%d%d)$")
+			if mode then
+				t_replayList[row]['mode'] = t_replayModeDecode[mode:lower()]
+			else
+				t_replayList[row]['mode'] = "UNKNOWN"
+			end
+			t_replayList[row]['p1'] = "P1"
+			t_replayList[row]['p2'] = "P2"
+			if year then				
+				t_replayList[row]['date'] = string.format("%s/%s/%s %s:%s", year, month, day, hour, minute)
+			else				
+				t_replayList[row]['date'] = "???"
+			end
+		end
+	end
+	if t_replayList == nil or #t_replayList == 0 then replaysAvailable = false else replaysAvailable = true end
+	if data.debugLog then f_printTable(t_replayList, "save/debug/t_replayList.log") end
+end
+
 function f_mainReplay()
 	cmdInput()
 	local cursorPosY = 1
@@ -6113,8 +6142,9 @@ function f_mainReplay()
 			else
 				replaySize = (math.floor(((fileSize / 1024) + 0.50))).."KB" --Conversion from Bytes to Kilobytes
 			end
-			textImgSetText(txt_replayDate, t_replayList[mainReplay].date)
-			textImgSetText(txt_replaySize, replaySize)
+			textImgSetText(txt_replayDate, "DATE SAVED: "..t_replayList[mainReplay].date)
+			textImgSetText(txt_replaySize, "FILE SIZE: "..replaySize)
+			textImgSetText(txt_replayMode, t_replayList[mainReplay].mode)
 			local replayOption = 2
 			f_confirmReset()
 			f_resetDynamicAlpha()
@@ -6131,8 +6161,9 @@ function f_mainReplay()
 						sndPlay(sndSys, 100, 0)
 						replayOption = replayOption - 1
 					end
-					if replayOption < 1 then replayOption = 3 elseif replayOption > 3 then replayOption = 1 end
+					if replayOption < 1 then replayOption = #t_replayOption elseif replayOption > #t_replayOption then replayOption = 1 end
 				end
+			--Start Button
 				if btnPalNo(p1Cmd, true) > 0 or btnPalNo(p2Cmd, true) > 0 then
 				--OPEN CONFIRM DELETE REPLAY WINDOW
 					if replayOption == 1 then
@@ -6162,18 +6193,10 @@ function f_mainReplay()
 					end
 				end
 				animDraw(f_animVelocity(commonBG0, -1, -1))
-			--Draw Replay Title
-				animSetScale(replayMenuBG, 324, 74)
-				animSetWindow(replayMenuBG, 0,5, 324,27)
-				animDraw(replayMenuBG)
-				textImgDraw(txt_replayInfoTitle)
-				textImgDraw(txt_replayDate)
-				textImgDraw(txt_replaySize)
-			--Draw Mini Menu BG
-				animDraw(replayMenuBG2)
+				drawReplayMen(maxReplays, mainReplay, cursorPosY, moveTxt)
 			--Draw Replay Option Text
 				for i=1, #t_replayOption do
-					if i == replayOption + 0 then -- +0 To start center
+					if i == replayOption then
 						textImgSetBank(t_replayOption[i].id, 5)
 					else
 						textImgSetBank(t_replayOption[i].id, 0)
@@ -6224,7 +6247,37 @@ function f_mainReplay()
 		end
 		animDraw(f_animVelocity(commonBG0, -1, -1))
 		textImgDraw(txt_replayTitleMenu)
-		drawReplayMen(maxReplays, mainReplay, cursorPosY, moveTxt)
+		textImgDraw(txt_replayTitleP1)
+		textImgDraw(txt_replayTitleP2)
+		textImgDraw(txt_replayTitleMode)
+		textImgDraw(txt_replayTitleDate)
+		for i=1, maxReplays do
+			if i > mainReplay - cursorPosY then
+				animPosDraw(replaySelBG, -2, 17 + i * replaySelSpacingY - moveTxt)
+			--Character Portraits
+				local slotSpacingX = 14
+				for pL=1, 4 do
+					animPosDraw(replaySlotIcon, 56 - pL * slotSpacingX, 20 + i * replaySelSpacingY - moveTxt)
+					animPosDraw(replayRandomIcon, 56.5 - pL * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt)
+				end
+				for pR=1, 4 do
+					animPosDraw(replaySlotIcon, 60 + pR * slotSpacingX, 20 + i * replaySelSpacingY - moveTxt)
+					animPosDraw(replayRandomIcon, 60.5 + pR * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt)
+				end
+			--Replay Details Text
+				textImgPosDraw(txt_replaySelVS, 65, 30 + i * replaySelSpacingY - moveTxt)
+				
+				textImgSetText(txt_replaySelMode, t_replayList[i].mode)
+				textImgPosDraw(txt_replaySelMode, 175, 30 + i * replaySelSpacingY - moveTxt)
+				
+				textImgSetText(txt_replaySelDate, t_replayList[i].date)
+				textImgPosDraw(txt_replaySelDate, 318, 30 + i * replaySelSpacingY - moveTxt)
+			end
+		end
+	--Active Cursor
+		animSetWindow(cursorBox, -2,76 + (-59 + mainReplay * replaySelSpacingY - moveTxt), 322,20)
+		f_dynamicAlpha(cursorBox, 20,200,8, 255,255,0)
+		animDraw(f_animVelocity(cursorBox, -1, -1))
 		if maxReplays > maxItems then
 			animDraw(menuArrowUp)
 			animUpdate(menuArrowUp)
@@ -6251,32 +6304,32 @@ function f_mainReplay()
 	end
 end
 
-function f_replayTable()
-	t_replayList = {}
-	for file in lfs.dir(replaysPath) do
-		if file:match('^.*(%.)[Rr][Ee][Pp][Ll][Aa][Yy]$') and not file:match('^data.replay$') then
-			row = #t_replayList + 1
-			local baseName = file:gsub('^(.*)[%.][Rr][Ee][Pp][Ll][Aa][Yy]$', '%1')
-			t_replayList[row] = {}
-			t_replayList[row]['id'] = textImgNew()
-			t_replayList[row]['name'] = baseName
-			t_replayList[row]['path'] = replaysPath.."/"..file
-			local mode, p1, p2, year, month, day, hour, minute = baseName:match("^([^_]+)_(.-)x(.-)_(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d)%-(%d%d)$")
-			if year then
-				t_replayList[row]['p1'] = p1
-				t_replayList[row]['p2'] = p2
-				t_replayList[row]['mode'] = mode
-				t_replayList[row]['date'] = string.format("%s/%s/%s %s:%s", year, month, day, hour, minute)
-			else
-				t_replayList[row]['p1'] = "P1"
-				t_replayList[row]['p2'] = "P2"
-				t_replayList[row]['mode'] = "UNKNOWN"
-				t_replayList[row]['date'] = "???"
+--;===========================================================
+--; SAVE REPLAY
+--;===========================================================
+function f_saveReplay()
+--Create Replay File
+	if (data.replayOnline and data.ftcontrol == -1) or (data.replayRanked and data.ftcontrol > 0) then
+		local modeType = "NULL"
+		if data.replayRanked and data.ftcontrol > 0 then
+			modeType = "RM"
+		elseif data.replayOnline and data.ftcontrol == -1 then
+			modeType = "CM"
+		end
+		local netplayFile = io.open("save/data.replay", "rb") --Read origin file
+		if netplayFile ~= nil then
+			if not hostExit or not joinExit then
+				if lfs.attributes("save/data.replay", "size") > 0 then --Save replay if have content
+					ltn12.pump.all(
+					ltn12.source.file(assert(io.open("save/data.replay", "rb"))), --Use this file to make a copy
+					ltn12.sink.file(assert(io.open(replaysPath.."/".. modeType.."_CH01xCH02_" .. os.date("%Y-%m-%d %H-%M") .. ".replay", "wb"))) --Save replay with a new name
+					)
+				end
+				netplayFile:close()
+				netplayFile = nil
 			end
 		end
 	end
-	if t_replayList == nil or #t_replayList == 0 then replaysAvailable = false else replaysAvailable = true end
-	if data.debugLog then f_printTable(t_replayList, "save/debug/t_replayList.log") end
 end
 
 --;===========================================================
@@ -6438,39 +6491,6 @@ function f_mainNetplay()
     	exitReplay()
 		cmdInput()
 		refresh()
-	end
-end
-
---;===========================================================
---; SAVE ONLINE REPLAY
---;===========================================================
-t_replayModeDecode = {
-	rm = "RANKED MATCH",
-	cm = "CASUAL MATCH",
-}
-
-function f_saveReplay()
---Create Replay File
-	if (data.replayOnline and data.ftcontrol == -1) or (data.replayRanked and data.ftcontrol > 0) then
-		local modeType = "NULL"
-		if data.replayRanked and data.ftcontrol > 0 then
-			modeType = "RM"
-		elseif data.replayOnline and data.ftcontrol == -1 then
-			modeType = "CM"
-		end
-		local netplayFile = io.open("save/data.replay", "rb") --Read origin file
-		if netplayFile ~= nil then
-			if not hostExit or not joinExit then
-				if lfs.attributes("save/data.replay", "size") > 0 then --Save replay if have content
-					ltn12.pump.all(
-					ltn12.source.file(assert(io.open("save/data.replay", "rb"))), --Use this file to make a copy
-					ltn12.sink.file(assert(io.open(replaysPath.."/".. modeType.."_CH01xCH02_" .. os.date("%Y-%m-%d %H-%M") .. ".replay", "wb"))) --Save replay with a new name
-					)
-				end
-				netplayFile:close()
-				netplayFile = nil
-			end
-		end
 	end
 end
 
@@ -7296,7 +7316,7 @@ function f_mainLobby()
 		if btnPalNo(p1Cmd, true) > 0 or data.ftcontrol > 0 then
 			f_default()
 			if replay() then
-				f_discordUpdate({details = "Watching Online Replay"})
+				f_discordUpdate({details = "Watching Replay"})
 			else
 				f_discordUpdate({details = "Playing Online"})
 			end
