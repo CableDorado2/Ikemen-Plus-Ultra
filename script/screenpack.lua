@@ -1502,9 +1502,13 @@ txt_replaySelVS = createTextImg(jgFnt, 0, 0, "VS", 0, 0)
 txt_replaySelMode = createTextImg(font2, 0, 0, "CASUAL MATCH", 0, 0)
 txt_replaySelDate = createTextImg(font2, 0, -1, "2026/09/04 23:58", 0, 0)
 
-txt_replayData = createTextImg(jgFnt, 0, 0, "REPLAY OPTIONS", 159, 72)
-txt_replayName = createTextImg(font2, 0, 0, "", 159.5, 16)
+txt_replayInfoTitle = createTextImg(jgFnt, 0, 0, "REPLAY INFORMATION", 159, 72)
+txt_replayDate = createTextImg(font2, 0, 0, "", 159.5, 16)
+txt_replayP1 = createTextImg(font2, 0, 0, "", 159.5, 16)
+txt_replayP2 = createTextImg(font2, 0, 0, "", 159.5, 16)
 txt_replaySize = createTextImg(font2, 0, 0, "", 159.5, 27)
+txt_replayRounds = createTextImg(font2, 0, 0, "", 159.5, 27)
+txt_replayTime = createTextImg(font2, 0, 0, "", 159.5, 27)
 
 replaySelSpacingY = 21
 
@@ -1557,7 +1561,11 @@ function drawReplayMen(maxReplays, mainReplay, cursorPosY, moveTxt)
 				end
 			--Text
 				textImgPosDraw(txt_replaySelVS, 65, 30 + i * replaySelSpacingY - moveTxt)
+				
+				textImgSetText(txt_replaySelMode, t_replayList[i].mode)
 				textImgPosDraw(txt_replaySelMode, 175, 30 + i * replaySelSpacingY - moveTxt)
+				
+				textImgSetText(txt_replaySelDate, t_replayList[i].date)
 				textImgPosDraw(txt_replaySelDate, 318, 30 + i * replaySelSpacingY - moveTxt)
 			end
 		end

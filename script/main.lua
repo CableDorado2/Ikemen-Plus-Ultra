@@ -6106,15 +6106,15 @@ function f_mainReplay()
 	--OPEN REPLAY INFO MENU
 		elseif btnPalNo(p1Cmd, true) > 0 or btnPalNo(p2Cmd, true) > 0 and replaysAvailable then
 			sndPlay(sndSys, 100, 1)
-			textImgSetText(txt_replayName, t_replayList[mainReplay].name) --Show Replay Selected Name
+			local replaySize = ""
 			local fileSize = lfs.attributes(t_replayList[mainReplay].path).size --Size Logic
 			if fileSize > 1048576 then
-				local replaySize = (math.floor(((fileSize / 1048576) + 0.50))) --Conversion from Bytes to Megabytes
-				textImgSetText(txt_replaySize, replaySize.."MB")
+				replaySize = (math.floor(((fileSize / 1048576) + 0.50))).."MB" --Conversion from Bytes to Megabytes
 			else
-				local replaySize = (math.floor(((fileSize / 1024) + 0.50))) --Conversion from Bytes to Kilobytes
-				textImgSetText(txt_replaySize, replaySize.."KB")
+				replaySize = (math.floor(((fileSize / 1024) + 0.50))).."KB" --Conversion from Bytes to Kilobytes
 			end
+			textImgSetText(txt_replayDate, t_replayList[mainReplay].date)
+			textImgSetText(txt_replaySize, replaySize)
 			local replayOption = 2
 			f_confirmReset()
 			f_resetDynamicAlpha()
@@ -6166,9 +6166,9 @@ function f_mainReplay()
 				animSetScale(replayMenuBG, 324, 74)
 				animSetWindow(replayMenuBG, 0,5, 324,27)
 				animDraw(replayMenuBG)
-				textImgDraw(txt_replayName)
+				textImgDraw(txt_replayInfoTitle)
+				textImgDraw(txt_replayDate)
 				textImgDraw(txt_replaySize)
-				textImgDraw(txt_replayData)
 			--Draw Mini Menu BG
 				animDraw(replayMenuBG2)
 			--Draw Replay Option Text
@@ -6179,12 +6179,6 @@ function f_mainReplay()
 						textImgSetBank(t_replayOption[i].id, 0)
 					end
 					textImgDraw(t_replayOption[i].id)
-				end
-				if not confirmScreen then
-				--Draw Cursor
-					animSetWindow(cursorBox, -108 + replayOption * 120,161, 56,15)
-					f_dynamicAlpha(cursorBox, 20,100,5, 255,255,0)
-					animDraw(f_animVelocity(cursorBox, -1, -1))
 				end
 				if confirmScreen then f_confirmMenu() else drawReplayInputHints() end
 			--DELETE SELECTED REPLAY
@@ -6262,13 +6256,26 @@ function f_replayTable()
 	for file in lfs.dir(replaysPath) do
 		if file:match('^.*(%.)[Rr][Ee][Pp][Ll][Aa][Yy]$') and not file:match('^data.replay$') then
 			row = #t_replayList + 1
+			local baseName = file:gsub('^(.*)[%.][Rr][Ee][Pp][Ll][Aa][Yy]$', '%1')
 			t_replayList[row] = {}
 			t_replayList[row]['id'] = textImgNew()
-			t_replayList[row]['name'] = file:gsub('^(.*)[%.][Rr][Ee][Pp][Ll][Aa][Yy]$', '%1')
+			t_replayList[row]['name'] = baseName
 			t_replayList[row]['path'] = replaysPath.."/"..file
+			local mode, p1, p2, year, month, day, hour, minute = baseName:match("^([^_]+)_(.-)x(.-)_(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d)%-(%d%d)$")
+			if year then
+				t_replayList[row]['p1'] = p1
+				t_replayList[row]['p2'] = p2
+				t_replayList[row]['mode'] = mode
+				t_replayList[row]['date'] = string.format("%s/%s/%s %s:%s", year, month, day, hour, minute)
+			else
+				t_replayList[row]['p1'] = "P1"
+				t_replayList[row]['p2'] = "P2"
+				t_replayList[row]['mode'] = "UNKNOWN"
+				t_replayList[row]['date'] = "???"
+			end
 		end
 	end
-	if t_replayList == nil or t_replayList == 0 then replaysAvailable = false else replaysAvailable = true end
+	if t_replayList == nil or #t_replayList == 0 then replaysAvailable = false else replaysAvailable = true end
 	if data.debugLog then f_printTable(t_replayList, "save/debug/t_replayList.log") end
 end
 
@@ -6437,16 +6444,27 @@ end
 --;===========================================================
 --; SAVE ONLINE REPLAY
 --;===========================================================
+t_replayModeDecode = {
+	rm = "RANKED MATCH",
+	cm = "CASUAL MATCH",
+}
+
 function f_saveReplay()
 --Create Replay File
 	if (data.replayOnline and data.ftcontrol == -1) or (data.replayRanked and data.ftcontrol > 0) then
+		local modeType = "NULL"
+		if data.replayRanked and data.ftcontrol > 0 then
+			modeType = "RM"
+		elseif data.replayOnline and data.ftcontrol == -1 then
+			modeType = "CM"
+		end
 		local netplayFile = io.open("save/data.replay", "rb") --Read origin file
 		if netplayFile ~= nil then
 			if not hostExit or not joinExit then
 				if lfs.attributes("save/data.replay", "size") > 0 then --Save replay if have content
 					ltn12.pump.all(
 					ltn12.source.file(assert(io.open("save/data.replay", "rb"))), --Use this file to make a copy
-					ltn12.sink.file(assert(io.open(replaysPath.."/".. os.date("%Y-%m-%d %I-%M%p") .. ".replay", "wb"))) --Save replay with a new name
+					ltn12.sink.file(assert(io.open(replaysPath.."/".. modeType.."_CH01xCH02_" .. os.date("%Y-%m-%d %H-%M") .. ".replay", "wb"))) --Save replay with a new name
 					)
 				end
 				netplayFile:close()
