@@ -365,7 +365,8 @@ function f_saveCfg()
 		['data.roundTime'] = data.roundTime,
 		['data.roundsNum'] = data.roundsNum,
 		['data.lifebar'] = data.lifebar,
-		['data.lifeMul'] = data.lifeMul,
+		['data.damageLevel'] = data.damageLevel,
+		['data.lifeMul'] = t_cfgDamageLevel[data.damageLevel].val,
 		['data.aipal'] = data.aipal,
 		['data.aiRamping'] = data.aiRamping,
 		['data.kumite'] = data.kumite,
@@ -532,7 +533,8 @@ function f_netsaveCfg()
 --; DATA_SAV.LUA
 --;===========================================================
 	local t_netsaves = {
-		['data.lifeMul'] = data.lifeMul,
+		['data.damageLevel'] = data.damageLevel,
+		['data.lifeMul'] = t_cfgDamageLevel[data.damageLevel].val,
 		['data.team1VS2Life'] = data.team1VS2Life,
 		['data.turnsRecoveryRate'] = data.turnsRecoveryRate,
 		['data.teamLifeShare'] = data.teamLifeShare,
@@ -627,7 +629,8 @@ function f_gameDefault()
 	data.lifebar = "data/lifebars/CUSTOM/fight.def"
 	data.roundsNum = 2
 	drawNum = 2
-	data.lifeMul = 100
+	data.damageLevel = 3
+	data.lifeMul = t_cfgDamageLevel[data.damageLevel].val
 	data.aipal = "Default"
 	data.aiRamping = true
 	data.kumite = 100
@@ -2181,7 +2184,7 @@ t_gameCfg = {
 	{text = "Time Limit"},
 	{text = "Rounds to Win"},
 	{text = "Max Draw Games"},
-	{text = "Life"},
+	{text = "Damage Level"},
 	{text = "Game Speed"},
 	{text = "Quick Arcade Continue"},
 	{text = "Score Arcade Continue"},
@@ -2201,12 +2204,20 @@ for i=1, #t_gameCfg do
 	t_gameCfg[i]['varText'] = ""
 end
 
-t_scoreResetType = {
+t_cfgScoreResetType = {
 	"Reset",
 	"Reset+Add Continues Count",
 	"Reduce to Half",
 	"No Reset",
 	"No Reset+Add Continues Count"
+}
+
+t_cfgDamageLevel = {
+	{text = "Low",		val = 300},
+	{text = "Medium", 	val = 200},
+	{text = "Normal", 	val = 100},
+	{text = "High", 	val = 50},
+	{text = "Maximum", 	val = 10},
 }
 
 function f_gameCfg()
@@ -2345,18 +2356,20 @@ function f_gameCfg()
 					bufr = 0
 					bufl = 0
 				end
-		--Life
+		--Damage Level
 			elseif gameCfg == 5 then
 				if commandGetState(p1Cmd, 'r') or (commandGetState(p1Cmd, 'holdr') and bufr >= 30) then
-					if commandGetState(p1Cmd, 'r') and data.lifeMul < 300 then sndPlay(sndSys, 100, 0) end
-					if data.lifeMul < 300 then 
-						data.lifeMul = data.lifeMul + 10
+					if commandGetState(p1Cmd, 'r') and data.damageLevel < #t_cfgDamageLevel then sndPlay(sndSys, 100, 0) end
+					if data.damageLevel < #t_cfgDamageLevel then
+						data.damageLevel = data.damageLevel + 1
+						data.lifeMul = t_cfgDamageLevel[data.damageLevel].val
 					end
 					modified = 1
 				elseif commandGetState(p1Cmd, 'l') or (commandGetState(p1Cmd, 'holdl') and bufl >= 30) then
-					if commandGetState(p1Cmd, 'l') and data.lifeMul > 10 then sndPlay(sndSys, 100, 0) end
-					if data.lifeMul > 10 then
-						data.lifeMul = data.lifeMul - 10
+					if commandGetState(p1Cmd, 'l') and data.damageLevel > 1 then sndPlay(sndSys, 100, 0) end
+					if data.damageLevel > 1 then
+						data.damageLevel = data.damageLevel - 1
+						data.lifeMul = t_cfgDamageLevel[data.damageLevel].val
 					end
 					modified = 1
 				end
@@ -2412,8 +2425,8 @@ function f_gameCfg()
 		--Score Behavior when Continue in Arcade
 			elseif gameCfg == 8 then
 				if commandGetState(p1Cmd, 'r') or (commandGetState(p1Cmd, 'holdr') and bufr >= 30) then
-					if commandGetState(p1Cmd, 'r') and data.scoreResetType < #t_scoreResetType then sndPlay(sndSys, 100, 0) end
-					if data.scoreResetType < #t_scoreResetType then
+					if commandGetState(p1Cmd, 'r') and data.scoreResetType < #t_cfgScoreResetType then sndPlay(sndSys, 100, 0) end
+					if data.scoreResetType < #t_cfgScoreResetType then
 						data.scoreResetType = data.scoreResetType + 1
 					end
 					modified = 1
@@ -2559,10 +2572,10 @@ function f_gameCfg()
 		end
 		t_gameCfg[3].varText = data.roundsNum
 		t_gameCfg[4].varText = drawNum		
-		t_gameCfg[5].varText = data.lifeMul.."%"
+		t_gameCfg[5].varText = t_cfgDamageLevel[data.damageLevel].text
 		t_gameCfg[6].varText = s_gameSpeed
 		if data.quickCont then t_gameCfg[7].varText = "Yes" else t_gameCfg[7].varText = "No" end
-		t_gameCfg[8].varText = t_scoreResetType[data.scoreResetType]
+		t_gameCfg[8].varText = t_cfgScoreResetType[data.scoreResetType]
 		--if data.stun then t_gameCfg[8].varText = "Yes" else t_gameCfg[8].varText = "No" end
 		--if data.guardBreak then t_gameCfg[9].varText = "Yes" else t_gameCfg[9].varText = "No" end
 		t_gameCfg[9].varText = data.aipal
