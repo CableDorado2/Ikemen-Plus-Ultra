@@ -1507,9 +1507,9 @@ txt_replayMode = createTextImg(font2, 0, -1, "", 318, 25)
 txt_replayDate = createTextImg(font2, 0, 1, "", 2, 25)
 txt_replaySize = createTextImg(font2, 0, 1, "", 2, 38)
 txt_replayRounds = createTextImg(font2, 0, -1, "ROUNDS TO WIN: 2", 318, 38)
-txt_replayDamage = createTextImg(font2, 0, 0, "DAMAGE: NORMAL", 159, 197)
-txt_replayP1 = createTextImg(font2, 0, -1, "", 159, 16)
-txt_replayP2 = createTextImg(font2, 0, 1, "", 159, 16)
+txt_replayDamage = createTextImg(font2, 0, 0, "DAMAGE: NORMAL", 159, 38)
+txt_replayP1 = createTextImg(jgFnt, 0, 0, "PLAYER 1", 70, 55)
+txt_replayP2 = createTextImg(jgFnt, 0, 0, "PLAYER 2", 250, 55)
 
 replaySelSpacingY = 21
 
@@ -1564,6 +1564,13 @@ animSetPos(replayMenuBG2, -30, 43)
 animSetScale(replayMenuBG2, 2.5, 2.8)
 animUpdate(replayMenuBG2)
 
+--VS Logo
+replayVSIcon = animNew(sprSys, [[
+200,0, 0,0, -1
+]])
+animSetPos(replayVSIcon, 160, 130)
+animUpdate(replayVSIcon)
+
 function drawReplayMen(maxReplays, mainReplay, cursorPosY, moveTxt)
 			--Draw Title Assets
 				animDraw(replayMenuBG)
@@ -1573,8 +1580,11 @@ function drawReplayMen(maxReplays, mainReplay, cursorPosY, moveTxt)
 				textImgDraw(txt_replaySize)
 			--Draw Info Assets
 				animDraw(replayMenuBG2)
+				animDraw(replayVSIcon)
 				textImgDraw(txt_replayRounds)
 				textImgDraw(txt_replayDamage)
+				textImgDraw(txt_replayP1)
+				textImgDraw(txt_replayP2)
 end
 
 --Replay Option Input Hints Panel

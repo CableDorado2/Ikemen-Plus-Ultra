@@ -6142,7 +6142,7 @@ function f_mainReplay()
 			else
 				replaySize = (math.floor(((fileSize / 1024) + 0.50))).."KB" --Conversion from Bytes to Kilobytes
 			end
-			textImgSetText(txt_replayDate, "DATE SAVED: "..t_replayList[mainReplay].date)
+			textImgSetText(txt_replayDate, t_replayList[mainReplay].date)
 			textImgSetText(txt_replaySize, "FILE SIZE: "..replaySize)
 			textImgSetText(txt_replayMode, t_replayList[mainReplay].mode)
 			local replayOption = 2
