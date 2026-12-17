@@ -6069,6 +6069,14 @@ function f_replayAccess()
 	end
 end
 
+function f_parseReplayCharID(chStr)
+	if not chStr or chStr == "CHNULL" then
+		return "random"
+	end
+	charID = chStr:gsub("^CH", "") --Keeps char ID and remove CH prefix
+	return tonumber(charID)
+end
+
 function f_replayTable()
 	t_replayList = {}
 	for file in lfs.dir(replaysPath) do
@@ -6079,17 +6087,32 @@ function f_replayTable()
 			t_replayList[row]['id'] = textImgNew()
 			t_replayList[row]['name'] = baseName
 			t_replayList[row]['path'] = replaysPath.."/"..file
-			local mode, p1, p2, year, month, day, hour, minute = baseName:match("^([^_]+)_(.-)x(.-)_(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d)%-(%d%d)$")
+			local mode, p1, p3, p5, p7, p2, p4, p6, p8, rt, rtw, dmg, year, month, day, hour, minute = baseName:match("^(%S+) (%S+) (%S+) (%S+) (%S+)x(%S+) (%S+) (%S+) (%S+) RT(%S+) RTW(%S+) DMG(%S+) (%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d)%-(%d%d)$")
 			if mode then
 				t_replayList[row]['mode'] = t_replayModeDecode[mode:lower()]
+				t_replayList[row]['roundtime'] = rt
+				t_replayList[row]['rounds'] = rtw
+				t_replayList[row]['damage'] = t_cfgDamageLevel[tonumber(dmg)].text
+				t_replayList[row]['date'] = string.format("%s/%s/%s %s:%s", year, month, day, hour, minute)
+				
+				t_replayList[row]['p1'] = {}
+				t_replayList[row]['p1'][1] = f_parseReplayCharID(p1)
+				t_replayList[row]['p1'][2] = f_parseReplayCharID(p3)
+				t_replayList[row]['p1'][3] = f_parseReplayCharID(p5)
+				t_replayList[row]['p1'][4] = f_parseReplayCharID(p7)
+				
+				t_replayList[row]['p2'] = {}
+				t_replayList[row]['p2'][1] = f_parseReplayCharID(p2)
+				t_replayList[row]['p2'][2] = f_parseReplayCharID(p4)
+				t_replayList[row]['p2'][3] = f_parseReplayCharID(p6)
+				t_replayList[row]['p2'][4] = f_parseReplayCharID(p8)
 			else
 				t_replayList[row]['mode'] = "UNKNOWN"
-			end
-			t_replayList[row]['p1'] = "P1"
-			t_replayList[row]['p2'] = "P2"
-			if year then				
-				t_replayList[row]['date'] = string.format("%s/%s/%s %s:%s", year, month, day, hour, minute)
-			else				
+				t_replayList[row]['p1'] = {"random", "random", "random", "random"}
+				t_replayList[row]['p2'] = {"random", "random", "random", "random"}
+				t_replayList[row]['roundtime'] = "???"
+				t_replayList[row]['rounds'] = "???"
+				t_replayList[row]['damage'] = "???"
 				t_replayList[row]['date'] = "???"
 			end
 		end
@@ -6145,6 +6168,8 @@ function f_mainReplay()
 			textImgSetText(txt_replayDate, t_replayList[mainReplay].date)
 			textImgSetText(txt_replaySize, "FILE SIZE: "..replaySize)
 			textImgSetText(txt_replayMode, t_replayList[mainReplay].mode)
+			textImgSetText(txt_replayRounds, "ROUNDS TO WIN: "..t_replayList[mainReplay].rounds)
+			textImgSetText(txt_replayDamage, "DAMAGE: "..t_replayList[mainReplay].damage)
 			local replayOption = 2
 			f_confirmReset()
 			f_resetDynamicAlpha()
@@ -6258,11 +6283,19 @@ function f_mainReplay()
 				local slotSpacingX = 14
 				for pL=1, 4 do
 					animPosDraw(replaySlotIcon, 56 - pL * slotSpacingX, 20 + i * replaySelSpacingY - moveTxt)
-					animPosDraw(replayRandomIcon, 56.5 - pL * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt)
+					if t_replayList[i].p1[pL] == "random" then
+						animPosDraw(replayRandomIcon, 56.5 - pL * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt)
+					else
+						drawFacePortrait(t_replayList[i].p1[pL], 56.5 - pL * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt, 0.5, 0.5)
+					end
 				end
 				for pR=1, 4 do
 					animPosDraw(replaySlotIcon, 60 + pR * slotSpacingX, 20 + i * replaySelSpacingY - moveTxt)
-					animPosDraw(replayRandomIcon, 60.5 + pR * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt)
+					if t_replayList[i].p2[pR] == "random" then
+						animPosDraw(replayRandomIcon, 60.5 + pR * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt)
+					else
+						drawFacePortrait(t_replayList[i].p2[pR], 60.5 - pR * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt, 0.5, 0.5)
+					end
 				end
 			--Replay Details Text
 				textImgPosDraw(txt_replaySelVS, 65, 30 + i * replaySelSpacingY - moveTxt)
@@ -6309,7 +6342,7 @@ end
 --;===========================================================
 function f_saveReplay()
 --Create Replay File
-	if (data.replayOnline and data.ftcontrol == -1) or (data.replayRanked and data.ftcontrol > 0) then
+	if tempReplayDat and ((data.replayOnline and data.ftcontrol == -1) or (data.replayRanked and data.ftcontrol > 0)) then
 		local modeType = "NULL"
 		if data.replayRanked and data.ftcontrol > 0 then
 			modeType = "RM"
@@ -6318,16 +6351,14 @@ function f_saveReplay()
 		end
 		local netplayFile = io.open("save/data.replay", "rb") --Read origin file
 		if netplayFile ~= nil then
-			if not hostExit or not joinExit then
-				if lfs.attributes("save/data.replay", "size") > 0 then --Save replay if have content
-					ltn12.pump.all(
-					ltn12.source.file(assert(io.open("save/data.replay", "rb"))), --Use this file to make a copy
-					ltn12.sink.file(assert(io.open(replaysPath.."/".. modeType.."_CH01xCH02_" .. os.date("%Y-%m-%d %H-%M") .. ".replay", "wb"))) --Save replay with a new name
-					)
-				end
-				netplayFile:close()
-				netplayFile = nil
+			if lfs.attributes("save/data.replay", "size") > 0 then --Save replay if have content
+				ltn12.pump.all(
+				ltn12.source.file(assert(io.open("save/data.replay", "rb"))), --Use this file to make a copy
+				ltn12.sink.file(assert(io.open(replaysPath.."/"..modeType.." "..tempReplayDat.." ".. os.date("%Y-%m-%d %H-%M") ..".replay", "wb"))) --Save replay with a new name
+				)
 			end
+			netplayFile:close()
+			netplayFile = nil
 		end
 	end
 end
@@ -6402,6 +6433,7 @@ function f_mainNetplay()
 			if mainNetplay == 1 then
 				f_discordUpdate({details = "Waiting Opponents"})
 				onlinegame = true --only for identify purposes
+				tempReplayDat = nil
 				f_loadNETCfg()
 				f_onlineDefault()
 				f_netsaveCfg()
@@ -6424,6 +6456,7 @@ function f_mainNetplay()
 			--Default Connection Method
 				if data.connectMode == "Direct" then
 					onlinegame = true
+					tempReplayDat = nil
 					f_loadNETCfg()
 					f_onlineDefault()
 					f_netsaveCfg()
@@ -6829,6 +6862,7 @@ function f_hostRooms()
 		if crudHostOption == 2 then
 			f_crudHostReset()
 			onlinegame = true
+			tempReplayDat = nil
 			f_loadNETCfg()
 			f_onlineDefault()
 			f_netsaveCfg()
@@ -6865,8 +6899,6 @@ function f_hostRooms()
 			bufu = 0
 			bufd = 0
 		end
-		--exitNetPlay()
-    	--exitReplay()
 		cmdInput()
 		refresh()
 	end
@@ -14497,10 +14529,38 @@ function f_loading(quickLoad)
 	end
 end
 
+--Replay Data Setup
+function f_replayDatSetup()
+	local rpP1TeamSize = #data.t_p1selected
+	if rpP1TeamSize == 1 then
+		rpP1side = "CH"..data.t_p1selected[1].cel.." CHNULL CHNULL CHNULL"
+	elseif rpP1TeamSize == 2 then
+		rpP1side = "CH"..data.t_p1selected[1].cel.." CH"..data.t_p1selected[2].cel.." CHNULL CHNULL"
+	elseif rpP1TeamSize == 3 then
+		rpP1side = "CH"..data.t_p1selected[1].cel.." CH"..data.t_p1selected[2].cel.." CH"..data.t_p1selected[3].cel.." CHNULL"
+	elseif rpP1TeamSize == 4 then
+		rpP1side = "CH"..data.t_p1selected[1].cel.." CH"..data.t_p1selected[2].cel.." CH"..data.t_p1selected[3].cel.." CH"..data.t_p1selected[4].cel
+	end
+	
+	local rpP2TeamSize = #data.t_p2selected
+	if rpP2TeamSize == 1 then
+		rpP2side = "CH"..data.t_p2selected[1].cel.." CHNULL CHNULL CHNULL"
+	elseif rpP2TeamSize == 2 then
+		rpP2side = "CH"..data.t_p2selected[1].cel.." CH"..data.t_p2selected[2].cel.." CHNULL CHNULL"
+	elseif rpP2TeamSize == 3 then
+		rpP2side = "CH"..data.t_p2selected[1].cel.." CH"..data.t_p2selected[2].cel.." CH"..data.t_p2selected[3].cel.." CHNULL"
+	elseif rpP2TeamSize == 4 then
+		rpP2side = "CH"..data.t_p2selected[1].cel.." CH"..data.t_p2selected[2].cel.." CH"..data.t_p2selected[3].cel.." CH"..data.t_p2selected[4].cel
+	end
+	tempReplayDat = rpP1side.."x"..rpP2side.." RT"..(getRoundTime() / 60).." RTW"..getRoundsToWin().." DMG"..data.damageLevel
+	if data.debugLog then f_printTable(tempReplayDat, "tempReplayDat.log") end
+end
+
 --;===========================================================
 --; VICTORY SCREEN
 --;===========================================================
 function f_selectWin()
+	f_replayDatSetup()
 	--if not data.victoryscreen then return end
 	cmdInput()
 	local i = 0
