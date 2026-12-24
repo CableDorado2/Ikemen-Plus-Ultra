@@ -644,6 +644,7 @@ function f_quickMenu()
 			bufu = 0
 			bufd = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
@@ -1569,6 +1570,7 @@ function f_arcadeMenu()
 			bufu = 0
 			bufd = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
@@ -1686,6 +1688,7 @@ function f_vsMenu()
 			bufu = 0
 			bufd = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
@@ -1803,6 +1806,7 @@ function f_practiceMenu()
 			bufu = 0
 			bufd = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
@@ -1951,6 +1955,7 @@ function f_challengeMenu()
 			bufu = 0
 			bufd = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
@@ -2068,6 +2073,7 @@ function f_extrasMenu()
 			bufu = 0
 			bufd = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
@@ -2182,6 +2188,7 @@ function f_watchMenu()
 			bufu = 0
 			bufd = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
@@ -2969,6 +2976,7 @@ function f_survivalMenu()
 			bufu = 0
 			bufd = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
@@ -4822,6 +4830,29 @@ function f_recordDisplayAdvanced()
 	return t_advancedCourseSel.record..varText
 end
 
+function f_createTowerData()
+	local modified = false
+	for i=1, #t_selTower do
+		if stats.modes.tower[t_selTower[i].displayname] == nil then
+			stats.modes.tower[t_selTower[i].displayname] = {}
+			modified = true
+		end
+		if stats.modes.tower[t_selTower[i].displayname].clear == nil then
+			stats.modes.tower[t_selTower[i].displayname].clear = false
+			modified = true
+		end
+		if stats.modes.tower[t_selTower[i].displayname].score == nil then
+			stats.modes.tower[t_selTower[i].displayname].score = 0
+			modified = true
+		end
+		if stats.modes.tower[t_selTower[i].displayname].time == nil then
+			stats.modes.tower[t_selTower[i].displayname].time = defaultTimeRecord --From common.lua
+			modified = true
+		end
+	end
+	if modified then f_saveStats() end
+end
+
 function f_createSpeedStarData()
 	local modified = false
 	for i=1, #t_speedCourseSel do
@@ -6294,7 +6325,7 @@ function f_mainReplay()
 					if t_replayList[i].p2[pR] == "random" then
 						animPosDraw(replayRandomIcon, 60.5 + pR * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt)
 					else
-						drawFacePortrait(t_replayList[i].p2[pR], 60.5 - pR * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt, 0.5, 0.5)
+						drawFacePortrait(t_replayList[i].p2[pR], 60.5 + pR * slotSpacingX, 20.5 + i * replaySelSpacingY - moveTxt, 0.5, 0.5)
 					end
 				end
 			--Replay Details Text
@@ -16312,6 +16343,15 @@ function f_arcadeEnd()
 		unlockTarget = "" --Reset Var
 	elseif gameMode() == "tower" then
 		stats.modes.tower.clear = stats.modes.tower.clear + 1
+		if not stats.modes.tower[t_selTower[destinySelect].displayname].clear then
+			stats.modes.tower[t_selTower[destinySelect].displayname].clear = true
+		end
+		if timerTotal() < stats.modes.tower[t_selTower[destinySelect].displayname].time then
+			stats.modes.tower[t_selTower[destinySelect].displayname].time = timerTotal()
+		end
+		if score() > stats.modes.tower[t_selTower[destinySelect].displayname].score then
+			stats.modes.tower[t_selTower[destinySelect].displayname].score = score()
+		end
 		f_saveStats()
 	end
 --Intermissions Access
@@ -17535,6 +17575,7 @@ function f_selectDestiny()
 	local startCount = false
 	waitingCourseSel = true
 	destinySelect = 1
+	f_createTowerData()
 	f_resetTowerArrowsPos()
 	f_backReset()
 	data.fadeTitle = f_fadeAnim(MainFadeInTime, 'fadein', 'black', sprFade)
@@ -18865,7 +18906,7 @@ function f_tourneyControls()
 		remapInput(2, 1) --P1 control Right Side
 		setPlayerSide('p1right')
 	end
-	if p1Cell.AIlevel > 0 and p2Cell.AIlevel > 0 then setGameMode("tourneyAI") --this is a AI Battle
+	if p1Cell.AIlevel > 0 and p2Cell.AIlevel > 0 then setGameMode("tourneyAI") --this is an AI Battle
 	else setGameMode("tourney") --at least there is a human controlling
 	end
 	setCom(1, p1Cell.AIlevel)
@@ -19061,6 +19102,7 @@ if validCells() then
 				['path'] = t_selChars[p1Cell.CharID].char,
 				['pal'] = p1Cell.pal,
 				['up'] = p1Cell.up,
+				['CharControl'] = p1Cell.CharControl,
 				['rand'] = false
 			}
 			data.t_p2selected[#data.t_p2selected + 1] = {
@@ -19070,6 +19112,7 @@ if validCells() then
 				['path'] = t_selChars[p2Cell.CharID].char,
 				['pal'] = p2Cell.pal,
 				['up'] = p2Cell.up,
+				['CharControl'] = p2Cell.CharControl,
 				['rand'] = false
 			}
 			setMatchNo(matchNo)
@@ -19231,6 +19274,7 @@ function f_tourneyChampion()
 		if data.tourney3rdPlace then textImgDraw(txt_tourneyPlace3) end
 	    animDraw(data.fadeTitle)
 		animUpdate(data.fadeTitle)
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
@@ -19757,6 +19801,7 @@ function f_allianceExchange()
 		end
 		update = true
 	end
+	allianceRecruit = false
 	allianceConfirm = false
 	f_timersReset()
 	data.fadeTitle = f_fadeAnim(MainFadeInTime, 'fadein', 'black', sprFade)
@@ -19813,6 +19858,7 @@ function f_allianceExchange()
 	--Exchange Member Confirm
 		if allianceConfirm and not startCount then
 			startCount = true
+			allianceRecruit = true
 		--Update Player Team
 			if (data.p1In == 2 and data.p2In == 2) then --Player 1 in player 2 (right) side
 				data.t_p2selected = t_playerTeam
@@ -19911,6 +19957,7 @@ function f_allianceExchange()
 		end
 		animDraw(data.fadeTitle)
 		animUpdate(data.fadeTitle)
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
@@ -20191,6 +20238,7 @@ function f_abyssSelect()
 		end
 		animDraw(data.fadeTitle)
 		animUpdate(data.fadeTitle)
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
