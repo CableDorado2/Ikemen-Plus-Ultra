@@ -457,6 +457,7 @@ local function f_theVault()
 		animUpdate(data.fadeTitle)
 		i = i >= 60 and 0 or i + 1
 		t = t + 1
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
@@ -810,6 +811,7 @@ function f_shopMenu()
 			bufu = 0
 			bufd = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end

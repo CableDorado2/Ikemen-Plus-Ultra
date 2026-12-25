@@ -363,6 +363,7 @@ function f_missionMenu()
 			bufu = 0
 			bufd = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end

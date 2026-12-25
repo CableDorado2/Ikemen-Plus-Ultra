@@ -2002,6 +2002,7 @@ function f_onlineCfg()
 			bufu = 0
 			bufd = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
@@ -7759,6 +7760,7 @@ function f_testMenu()
 			f_drawQuickText(txt_testW, font6, 0, 0, getInputID(data.p2Gamepad), 75, 179) --Gamepad P2
 		end
 		drawTestCfgInputHints()
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end

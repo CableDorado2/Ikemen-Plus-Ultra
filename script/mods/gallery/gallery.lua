@@ -972,6 +972,7 @@ function f_galleryMenu()
 			bufw = 0
 			bufq = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end

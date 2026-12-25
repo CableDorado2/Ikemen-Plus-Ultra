@@ -7564,7 +7564,8 @@ function f_mainLobby()
 		else
 			bufu = 0
 			bufd = 0
-		end		
+		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end
