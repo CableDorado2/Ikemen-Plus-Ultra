@@ -654,17 +654,17 @@ txt_infobox = [[
 
 
 
-
-
-
-
 This is an unofficial version of S-SIZE I.K.E.M.E.N. Engine maintained by CD2.
 
 * This is a public development release, for testing purposes.
 * This build may contain bugs and incomplete features.
 * Your help and cooperation are appreciated!
 * Ikemen GO engine is the lastest and supported version by original developers.
-* Original repo source code: https://osdn.net/users/supersuehiro/
+
+* Source Code: https://github.com/CableDorado2/Ikemen-Plus-Ultra
+* Bugs report: https://github.com/CableDorado2/Ikemen-Plus-Ultra/issues
+* Docs: https://github.com/CableDorado2/Ikemen-Plus-Ultra/wiki
+* Original repo source code: https://github.com/acdgames/Ikemen-Plus
 ]]
 
 --;===========================================================
@@ -1514,7 +1514,7 @@ txt_replayP2 = createTextImg(jgFnt, 0, 0, "PLAYER 2", 250, 55)
 replaySelSpacingY = 21
 
 t_replayOption = {
-	{text = "DELETE"}, {text = "WATCH"}, {text = "RETURN"},
+	{text = "WATCH"}, {text = ""}, {text = "DELETE"},
 }
 for i=1, #t_replayOption do
 	t_replayOption[i].id = createTextImg(jgFnt, 0, 0, t_replayOption[i].text, -80 + i * 120, 212)
@@ -1571,32 +1571,17 @@ replayVSIcon = animNew(sprSys, [[
 animSetPos(replayVSIcon, 160, 130)
 animUpdate(replayVSIcon)
 
-function drawReplayMen(maxReplays, mainReplay, cursorPosY, moveTxt)
-			--Draw Title Assets
-				animDraw(replayMenuBG)
-				textImgDraw(txt_replayInfoTitle)
-				textImgDraw(txt_replayMode)
-				textImgDraw(txt_replayDate)
-				textImgDraw(txt_replaySize)
-			--Draw Info Assets
-				animDraw(replayMenuBG2)
-				animDraw(replayVSIcon)
-				textImgDraw(txt_replayRounds)
-				textImgDraw(txt_replayDamage)
-				textImgDraw(txt_replayP1)
-				textImgDraw(txt_replayP2)
-end
-
 --Replay Option Input Hints Panel
 function drawReplayInputHints()
 	local inputHintYPos = 219
 	local hintFont = font2
 	local hintFontYPos = 233
 	animPosDraw(inputHintsBG, -56, 219)
-	drawMenuInputHints("l","40,"..inputHintYPos,"r","60,"..inputHintYPos,"s","132,"..inputHintYPos,"e","210,"..inputHintYPos)
-	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Select", 81, hintFontYPos)
-	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Confirm", 153, hintFontYPos)
-	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Return", 231, hintFontYPos)
+	drawMenuInputHints("l","10,"..inputHintYPos,"r","30,"..inputHintYPos,"s","92,"..inputHintYPos,"e","160,"..inputHintYPos,"q","220,"..inputHintYPos)
+	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Select", 51, hintFontYPos)
+	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Confirm", 113, hintFontYPos)
+	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Return", 181, hintFontYPos)
+	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Show Win/Lose", 241, hintFontYPos)
 end
 
 --;===========================================================

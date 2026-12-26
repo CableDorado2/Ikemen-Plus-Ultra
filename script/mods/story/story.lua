@@ -1296,6 +1296,7 @@ function f_storyMenu()
 			bufr = 0
 			bufl = 0
 		end
+		f_checkAchievements()
 		cmdInput()
 		refresh()
 	end

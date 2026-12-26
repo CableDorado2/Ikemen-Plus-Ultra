@@ -6116,13 +6116,15 @@ function f_replayTable()
 			local baseName = file:gsub('^(.*)[%.][Rr][Ee][Pp][Ll][Aa][Yy]$', '%1')
 			t_replayList[row] = {}
 			t_replayList[row]['id'] = textImgNew()
+			t_replayList[row]['fav'] = false
 			t_replayList[row]['name'] = baseName
 			t_replayList[row]['path'] = replaysPath.."/"..file
-			local mode, p1, p3, p5, p7, p2, p4, p6, p8, rt, rtw, dmg, year, month, day, hour, minute = baseName:match("^(%S+) (%S+) (%S+) (%S+) (%S+)x(%S+) (%S+) (%S+) (%S+) RT(%S+) RTW(%S+) DMG(%S+) (%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d)%-(%d%d)$")
+			local mode, p1, p3, p5, p7, p2, p4, p6, p8, rt, rtw, dmg, ws, year, month, day, hour, minute = baseName:match("^(%S+) (%S+) (%S+) (%S+) (%S+)x(%S+) (%S+) (%S+) (%S+) RT(%S+) RTW(%S+) DMG(%S+) WS(%S+) (%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d)%-(%d%d)$")
 			if mode then
 				t_replayList[row]['mode'] = t_replayModeDecode[mode:lower()]
 				t_replayList[row]['roundtime'] = rt
 				t_replayList[row]['rounds'] = rtw
+				t_replayList[row]['winnerside'] = tonumber(ws)
 				t_replayList[row]['damage'] = t_cfgDamageLevel[tonumber(dmg)].text
 				t_replayList[row]['date'] = string.format("%s/%s/%s %s:%s", year, month, day, hour, minute)
 				
@@ -6141,6 +6143,7 @@ function f_replayTable()
 				t_replayList[row]['mode'] = "UNKNOWN"
 				t_replayList[row]['p1'] = {"random", "random", "random", "random"}
 				t_replayList[row]['p2'] = {"random", "random", "random", "random"}
+				t_replayList[row]['winnerside'] = 0
 				t_replayList[row]['roundtime'] = "???"
 				t_replayList[row]['rounds'] = "???"
 				t_replayList[row]['damage'] = "???"
@@ -6201,61 +6204,106 @@ function f_mainReplay()
 			textImgSetText(txt_replayMode, t_replayList[mainReplay].mode)
 			textImgSetText(txt_replayRounds, "ROUNDS TO WIN: "..t_replayList[mainReplay].rounds)
 			textImgSetText(txt_replayDamage, "DAMAGE: "..t_replayList[mainReplay].damage)
-			local replayOption = 2
+			local replayOption = 1
+			local replayResults = false
 			f_confirmReset()
 			f_resetDynamicAlpha()
 			cmdInput()
 			while true do
 				if not confirmScreen then
+				--Show Win/Lose
+					if commandGetState(p1Cmd, 'holdq') or commandGetState(p2Cmd, 'holdq') then
+						replayResults = true
+					else
+						replayResults = false
+					end
+				--Back
 					if esc() or commandGetState(p1Cmd, 'e') or commandGetState(p2Cmd, 'e') then
 						sndPlay(sndSys, 100, 2)
 						break
+				--Cursor Move
 					elseif commandGetState(p1Cmd, 'r') or commandGetState(p2Cmd, 'r') then
 						sndPlay(sndSys, 100, 0)
 						replayOption = replayOption + 1
 					elseif commandGetState(p1Cmd, 'l') or commandGetState(p2Cmd, 'l') then
 						sndPlay(sndSys, 100, 0)
 						replayOption = replayOption - 1
+				--Start Button
+					elseif btnPalNo(p1Cmd, true) > 0 or btnPalNo(p2Cmd, true) > 0 then
+						sndPlay(sndSys, 100, 1)
+					--WATCH SELECTED REPLAY
+						if replayOption == 1 then
+							onlinegame = true --only for identify purposes
+							data.fadeTitle = f_fadeAnim(MainFadeInTime, 'fadein', 'black', sprFade)
+						--Set Default values to prevent desync.
+							f_loadNETCfg()
+							f_onlineDefault()
+							f_netsaveCfg()
+							enterReplay(t_replayList[mainReplay].path)
+							synchronize()
+							math.randomseed(sszRandom())
+							f_onlineCfg()
+							exitNetPlay()
+							exitReplay()
+							commandBufReset(p1Cmd)
+							commandBufReset(p2Cmd)
+					--ADD/REMOVE TO FAVORITE LIST
+						elseif replayOption == 2 then
+							
+					--OPEN CONFIRM DELETE REPLAY WINDOW
+						elseif replayOption == 3 then
+							confirmScreen = true
+						end
 					end
 					if replayOption < 1 then replayOption = #t_replayOption elseif replayOption > #t_replayOption then replayOption = 1 end
 				end
-			--Start Button
-				if btnPalNo(p1Cmd, true) > 0 or btnPalNo(p2Cmd, true) > 0 then
-				--OPEN CONFIRM DELETE REPLAY WINDOW
-					if replayOption == 1 then
-						sndPlay(sndSys, 100, 1)
-						confirmScreen = true
-				--WATCH SELECTED REPLAY
-					elseif replayOption == 2 then
-						onlinegame = true --only for identify purposes
-						data.fadeTitle = f_fadeAnim(MainFadeInTime, 'fadein', 'black', sprFade)
-						sndPlay(sndSys, 100, 1)
-					--Set Default values to prevent desync.
-						f_loadNETCfg()
-						f_onlineDefault()
-						f_netsaveCfg()
-						enterReplay(t_replayList[mainReplay].path)
-						synchronize()
-						math.randomseed(sszRandom())
-						f_onlineCfg()
-						exitNetPlay()
-						exitReplay()
-						commandBufReset(p1Cmd)
-						commandBufReset(p2Cmd)
-				--RETURN TO REPLAY SELECT MENU
-					elseif replayOption == 3 then
-						sndPlay(sndSys, 100, 2)
-						break
-					end
-				end
 				animDraw(f_animVelocity(commonBG0, -1, -1))
-				drawReplayMen(maxReplays, mainReplay, cursorPosY, moveTxt)
+			--Draw Title Assets
+				animDraw(replayMenuBG)
+				textImgDraw(txt_replayInfoTitle)
+				textImgDraw(txt_replayMode)
+				textImgDraw(txt_replayDate)
+				textImgDraw(txt_replaySize)
+			--Draw Info Assets
+				animDraw(replayMenuBG2)
+				animDraw(replayVSIcon)
+				textImgDraw(txt_replayRounds)
+				textImgDraw(txt_replayDamage)
+			--Reveal Replay Results
+				if replayResults then
+					if t_replayList[mainReplay].winnerside == 1 then
+						textImgSetBank(txt_replayP1, 5)
+						textImgSetBank(txt_replayP2, 0)
+					elseif t_replayList[mainReplay].winnerside == 2 then
+						textImgSetBank(txt_replayP1, 0)
+						textImgSetBank(txt_replayP2, 5)
+					else
+						textImgSetBank(txt_replayP1, 0)
+						textImgSetBank(txt_replayP2, 0)
+					end
+				else
+					textImgSetBank(txt_replayP1, 0)
+					textImgSetBank(txt_replayP2, 0)
+				end
+				textImgDraw(txt_replayP1)
+				textImgDraw(txt_replayP2)
+				if t_replayList[mainReplay].p1[1] ~= "random" then
+					drawPortrait(t_replayList[mainReplay].p1[1], 0, 62, 1, 1)
+				end
+				if t_replayList[mainReplay].p2[1] ~= "random" then
+					drawPortrait(t_replayList[mainReplay].p2[1], 320, 62, -1, 1)
+				end
 			--Draw Replay Option Text
 				for i=1, #t_replayOption do
 					if i == replayOption then
 						textImgSetBank(t_replayOption[i].id, 5)
 					else
 						textImgSetBank(t_replayOption[i].id, 0)
+					end
+					if not t_replayList[mainReplay].fav then
+						t_replayOption[2].text = "ADD TO FAVORITE"
+					else
+						t_replayOption[2].text = "REMOVE FROM FAVORITE"
 					end
 					textImgDraw(t_replayOption[i].id)
 				end
@@ -14584,8 +14632,8 @@ function f_replayDatSetup()
 	elseif rpP2TeamSize == 4 then
 		rpP2side = "CH"..data.t_p2selected[1].cel.." CH"..data.t_p2selected[2].cel.." CH"..data.t_p2selected[3].cel.." CH"..data.t_p2selected[4].cel
 	end
-	tempReplayDat = rpP1side.."x"..rpP2side.." RT"..(getRoundTime() / 60).." RTW"..getRoundsToWin().." DMG"..data.damageLevel
-	if data.debugLog then f_printTable(tempReplayDat, "tempReplayDat.log") end
+	tempReplayDat = rpP1side.."x"..rpP2side.." RT"..(getRoundTime() / 60).." RTW"..getRoundsToWin().." DMG"..data.damageLevel.." WS"..winner
+	if data.debugLog then f_printTable(tempReplayDat, "save/debug/tempReplayDat.log") end
 end
 
 --;===========================================================
@@ -19226,6 +19274,10 @@ function f_tourneyChampion()
 		winner1 = data.t_p2selected
 		winner2 = data.t_p1selected
 	end
+	playerWinsTourney = false
+	if not data.tourneyCharSel and (winner1[1].CharControl == "HUMAN" or winner2[1].CharControl == "HUMAN") then
+		playerWinsTourney = true
+	end
 	textImgSetText(txt_tourneyPlace1, f_getName(winner1[1].cel))
 	textImgSetText(txt_tourneyPlace2, f_getName(winner2[1].cel))
 	if data.tourney3rdPlace then
@@ -19236,6 +19288,7 @@ function f_tourneyChampion()
 	while true do
 	--SKIP
 		if btnPalNo(p1Cmd, true) > 0 or btnPalNo(p2Cmd, true) > 0 then
+			playerWinsTourney = false
 			exitTourney = true
 			break
 		end
