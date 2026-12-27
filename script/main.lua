@@ -758,6 +758,11 @@ function f_desyncWarning()
 	infoScreen = true
 end
 
+function f_noReplaysWarning()
+	t_infoWindowMsg.text = "NO REPLAYS FOUND IN "..replaysPath
+	infoScreen = true
+end
+
 function f_noCharsWarning()
 	t_infoWindowMsg.text = "NO CHARACTERS FOUND IN SELECT.DEF"
 	infoScreen = true
@@ -6094,8 +6099,11 @@ function f_replayAccess()
 --Display Aspect Ratio Desync Warning
 	if t_aspectPref[aspectRatioPreference].calc() ~= resolutionWidth then
 		f_desyncWarning()
+		return
 	else
 		data.fadeTitle = f_fadeAnim(MainFadeInTime, 'fadein', 'black', sprFade)
+		f_initReplayList() --Load Replay List
+		if t_replayList == nil or #t_replayList == 0 then f_noReplaysWarning() return end --No Replays Available
 		f_mainReplay()
 	end
 end
@@ -6108,15 +6116,14 @@ function f_parseReplayCharID(chStr)
 	return tonumber(charID)
 end
 
-function f_replayTable()
+function f_initReplayList()
 	t_replayList = {}
+	if favoriteReplayDat == nil then favoriteReplayDat = {} end
 	for file in lfs.dir(replaysPath) do
 		if file:match('^.*(%.)[Rr][Ee][Pp][Ll][Aa][Yy]$') and not file:match('^data.replay$') then
 			row = #t_replayList + 1
 			local baseName = file:gsub('^(.*)[%.][Rr][Ee][Pp][Ll][Aa][Yy]$', '%1')
 			t_replayList[row] = {}
-			t_replayList[row]['id'] = textImgNew()
-			t_replayList[row]['fav'] = false
 			t_replayList[row]['name'] = baseName
 			t_replayList[row]['path'] = replaysPath.."/"..file
 			local mode, p1, p3, p5, p7, p2, p4, p6, p8, rt, rtw, dmg, ws, year, month, day, hour, minute = baseName:match("^(%S+) (%S+) (%S+) (%S+) (%S+)x(%S+) (%S+) (%S+) (%S+) RT(%S+) RTW(%S+) DMG(%S+) WS(%S+) (%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d)%-(%d%d)$")
@@ -6151,8 +6158,15 @@ function f_replayTable()
 			end
 		end
 	end
-	if t_replayList == nil or #t_replayList == 0 then replaysAvailable = false else replaysAvailable = true end
-	if data.debugLog then f_printTable(t_replayList, "save/debug/t_replayList.log") end
+end
+
+function f_findFavoriteReplay(replayName)
+	for i, name in ipairs(favoriteReplayDat) do
+		if name == replayName then
+			return i
+		end
+	end
+	return nil
 end
 
 function f_mainReplay()
@@ -6165,9 +6179,9 @@ function f_mainReplay()
 	local bufr = 0
 	local bufl = 0
 	local maxItems = 8
-	replaysAvailable = false
+	local t_replayBackupList = t_replayList
+	local replayFilter = 1 --1=No Filter, 2=Favorite, 3=Recent Date, 4=Game Mode
 	netPlayer = "host"
-	f_replayTable() --Load table
 	animSetPos(menuArrowUp, 305, 28)
 	animSetPos(menuArrowDown, 305, 207)
 	data.fadeTitle = f_fadeAnim(MainFadeInTime, 'fadein', 'black', sprFade)
@@ -6176,7 +6190,6 @@ function f_mainReplay()
 		if esc() or commandGetState(p1Cmd, 'e') or commandGetState(p2Cmd, 'e') then
 			f_discordMainMenu()
 			onlinegame = false --only for identify purposes
-			--netPlayer = "" Bloquea el acceso al menu de online en offline dejarlo comentado solo para devs
 			assert(loadfile(saveCfgPath))()
 			data.fadeTitle = f_fadeAnim(MainFadeInTime, 'fadein', 'black', sprFade)
 			sndPlay(sndSys, 100, 2)
@@ -6189,9 +6202,21 @@ function f_mainReplay()
 		elseif commandGetState(p1Cmd, 'd') or commandGetState(p2Cmd, 'd') or ((commandGetState(p1Cmd, 'holdd') or commandGetState(p2Cmd, 'holdd')) and bufd >= 30) then
 			sndPlay(sndSys, 100, 0)
 			mainReplay = mainReplay + 1
+	--Change Filter
+		elseif commandGetState(p1Cmd, 'q') or commandGetState(p2Cmd, 'q') then
+			sndPlay(sndSys, 100, 0)
+			if replayFilter == 1 then
+				replayFilter = 2
+				t_replayList = favoriteReplayDat
+			else
+				replayFilter = 1
+				t_replayList = t_replayBackupList
+			end
 	--OPEN REPLAY INFO MENU
-		elseif btnPalNo(p1Cmd, true) > 0 or btnPalNo(p2Cmd, true) > 0 and replaysAvailable then
+		elseif btnPalNo(p1Cmd, true) > 0 or btnPalNo(p2Cmd, true) > 0 then
 			sndPlay(sndSys, 100, 1)
+			local replayOption = 1
+			local replayResults = false
 			local replaySize = ""
 			local fileSize = lfs.attributes(t_replayList[mainReplay].path).size --Size Logic
 			if fileSize > 1048576 then
@@ -6204,12 +6229,11 @@ function f_mainReplay()
 			textImgSetText(txt_replayMode, t_replayList[mainReplay].mode)
 			textImgSetText(txt_replayRounds, "ROUNDS TO WIN: "..t_replayList[mainReplay].rounds)
 			textImgSetText(txt_replayDamage, "DAMAGE: "..t_replayList[mainReplay].damage)
-			local replayOption = 1
-			local replayResults = false
 			f_confirmReset()
 			f_resetDynamicAlpha()
 			cmdInput()
 			while true do
+				local replayName = t_replayList[mainReplay].name
 				if not confirmScreen then
 				--Show Win/Lose
 					if commandGetState(p1Cmd, 'holdq') or commandGetState(p2Cmd, 'holdq') then
@@ -6249,7 +6273,12 @@ function f_mainReplay()
 							commandBufReset(p2Cmd)
 					--ADD/REMOVE TO FAVORITE LIST
 						elseif replayOption == 2 then
-							
+							if f_findFavoriteReplay(replayName) then
+								table.remove(favoriteReplayDat, f_findFavoriteReplay(replayName))
+							else
+								table.insert(favoriteReplayDat, t_replayList[mainReplay])
+							end
+							f_saveFavoriteReplay()
 					--OPEN CONFIRM DELETE REPLAY WINDOW
 						elseif replayOption == 3 then
 							confirmScreen = true
@@ -6294,25 +6323,25 @@ function f_mainReplay()
 					drawPortrait(t_replayList[mainReplay].p2[1], 320, 62, -1, 1)
 				end
 			--Draw Replay Option Text
+				if f_findFavoriteReplay(replayName) then
+					t_replayOption[2].text = "REMOVE FROM FAVORITE"
+				else
+					t_replayOption[2].text = "ADD TO FAVORITE"
+				end
+				textImgSetText(t_replayOption[2].id, t_replayOption[2].text)
 				for i=1, #t_replayOption do
 					if i == replayOption then
 						textImgSetBank(t_replayOption[i].id, 5)
 					else
 						textImgSetBank(t_replayOption[i].id, 0)
 					end
-					if not t_replayList[mainReplay].fav then
-						t_replayOption[2].text = "ADD TO FAVORITE"
-					else
-						t_replayOption[2].text = "REMOVE FROM FAVORITE"
-					end
 					textImgDraw(t_replayOption[i].id)
 				end
 				if confirmScreen then f_confirmMenu() else drawReplayInputHints() end
 			--DELETE SELECTED REPLAY
 				if deleteReplay then
-					os.remove(t_replayList[mainReplay].path)
-					t_replayList = nil --Delete the Table
-					f_replayTable() --Just reload the table with applied changes
+					os.remove(t_replayList[mainReplay].path) --Delete the File
+					table.remove(t_replayList, mainReplay) --Remove the file from replay list
 					deleteReplay = false
 					break
 				end
@@ -6350,6 +6379,7 @@ function f_mainReplay()
 			maxReplays = maxItems
 		end
 		animDraw(f_animVelocity(commonBG0, -1, -1))
+		textImgSetText(txt_replayTitleMenu, "REPLAY SELECT "..t_replayFilters[replayFilter])
 		textImgDraw(txt_replayTitleMenu)
 		textImgDraw(txt_replayTitleP1)
 		textImgDraw(txt_replayTitleP2)
@@ -6398,7 +6428,7 @@ function f_mainReplay()
 			animDraw(menuArrowDown)
 			animUpdate(menuArrowDown)
 		end
-		drawListInputHints()
+		drawReplaySelInputHints()
 		animDraw(data.fadeTitle)
 		animUpdate(data.fadeTitle)
 		if commandGetState(p1Cmd, 'holdu') or commandGetState(p2Cmd, 'holdu') then

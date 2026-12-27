@@ -1492,7 +1492,7 @@ end
 --;===========================================================
 --; REPLAYS MENU SCREENPACK DEFINITION
 --;===========================================================
-txt_replayTitleMenu = createTextImg(jgFnt, 0, 0, "REPLAY SELECT", 159, 13)
+txt_replayTitleMenu = createTextImg(jgFnt, 0, 0, "", 159, 13)
 txt_replayTitleP1 = createTextImg(jgFnt, 0, -1, "1P", 56, 33)
 txt_replayTitleP2 = createTextImg(jgFnt, 0, 1, "2P", 75, 33)
 txt_replayTitleMode = createTextImg(jgFnt, 0, 0, "MODE", 175, 33)
@@ -1523,6 +1523,12 @@ end
 t_replayModeDecode = {
 	rm = "RANKED MATCH",
 	cm = "CASUAL MATCH",
+}
+
+t_replayFilters = {
+	"",
+	"[FAVORITES]",
+	"[RECENT DATE]",
 }
 
 --Replay Select Slot BG
@@ -1571,7 +1577,20 @@ replayVSIcon = animNew(sprSys, [[
 animSetPos(replayVSIcon, 160, 130)
 animUpdate(replayVSIcon)
 
---Replay Option Input Hints Panel
+--Replay Select Input Hints Panel
+function drawReplaySelInputHints()
+	local inputHintYPos = 219
+	local hintFont = font2
+	local hintFontYPos = 233
+	animPosDraw(inputHintsBG, -56, 219)
+	drawMenuInputHints("u","10,"..inputHintYPos,"d","30,"..inputHintYPos,"s","92,"..inputHintYPos,"e","160,"..inputHintYPos,"q","220,"..inputHintYPos)
+	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Select", 51, hintFontYPos)
+	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Confirm", 113, hintFontYPos)
+	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Return", 181, hintFontYPos)
+	f_drawQuickText(txt_btnHint, hintFont, 0, 1, ":Change Filter", 241, hintFontYPos)
+end
+
+--Replay Information Input Hints Panel
 function drawReplayInputHints()
 	local inputHintYPos = 219
 	local hintFont = font2

@@ -97,6 +97,7 @@ saveP1Path = "save/p1_sav.json"
 saveP2Path = "save/p2_sav.json"
 saveAbyssPath = "save/abyss_sav.json"
 saveShortcutsPath = "save/quick_sav.json"
+saveFavoriteReplayPath = "save/replays_sav.json"
 saveTourneyPath = "save/tourney_sav.lua"
 --;===========================================================
 --; DATA LOADING
@@ -140,6 +141,9 @@ abyssDat = json.decode(f_fileRead(saveAbyssPath))
 
 --Data loading from quick_sav.json
 quickDat = json.decode(f_fileRead(saveShortcutsPath))
+
+--Data loading from replays_sav.json
+favoriteReplayDat = json.decode(f_fileRead(saveFavoriteReplayPath))
 --;===========================================================
 --; COMMON FUNCTIONS DEFINITION
 --;===========================================================
@@ -3629,26 +3633,27 @@ end
 
 --Data saving to stats_sav.json
 function f_saveStats()
-	--if data.debugLog then f_printTable(stats, 'save/debug/t_stats.log') end
 	f_fileWrite(saveStatsPath, json.encode(stats, {indent = 2}))
 end
 
 --Data saving to host_rooms.json
 function f_saveOnlineRooms()
-	--if data.debugLog then f_printTable(host_rooms, 'save/debug/t_hostRooms.log') end
 	f_fileWrite(saveHostRoomPath, json.encode(host_rooms, {indent = 2}))
 end
 
 --Data saving to abyss_sav.json
 function f_saveAbyss()
-	--if data.debugLog then f_printTable(abyssDat, 'save/debug/t_abyssSave.log') end
 	f_fileWrite(saveAbyssPath, json.encode(abyssDat, {indent = 2}))
 end
 
 --Data saving to quick_sav.json
 function f_saveQuick()
-	--if data.debugLog then f_printTable(quickDat, 'save/debug/t_quickSave.log') end
 	f_fileWrite(saveShortcutsPath, json.encode(quickDat, {indent = 2}))
+end
+
+--Data saving to replays_sav.json
+function f_saveFavoriteReplay()
+	f_fileWrite(saveFavoriteReplayPath, json.encode(favoriteReplayDat, {indent = 2}))
 end
 
 --Data saving to p1_sav.json and p2_sav.json
